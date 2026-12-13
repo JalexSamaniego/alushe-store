@@ -186,6 +186,15 @@
     .elim-flash .x{font-size:48px;animation:pop .35s;}
     .elim-flash .nm{color:#fff;font-size:24px;font-weight:800;margin-top:4px;text-align:center;padding:0 16px;line-height:1.2;}
     .elim-flash .tag{color:var(--red);font-weight:800;text-transform:uppercase;letter-spacing:1px;font-size:12px;margin-top:4px;}
+    /* ── Config Rifa Navideña ── */
+    .btn-navidad{background:linear-gradient(135deg,#0f3326,#1a523e);color:#fce49c;border:1.5px solid #d4a63a;}
+    .btn-navidad:hover{filter:brightness(1.12);}
+    .part-meta{font-size:11px;color:var(--ink-lt);margin-top:3px;line-height:1.4;}
+    .premio-ed-card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;}
+    .premio-ed-top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;font-size:12px;font-weight:800;}
+    .premio-ed-card input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:12.5px;background:#fff;margin-bottom:6px;}
+    .nav-link-bar{display:flex;gap:8px;align-items:center;background:#0f3326;color:#fce49c;padding:10px 12px;border-radius:10px;margin-bottom:14px;font-size:12px;flex-wrap:wrap;}
+    .nav-link-bar code{font-size:11.5px;color:#fff;flex:1;min-width:160px;word-break:break-all;}
   </style>
 </head>
 <body>
@@ -208,6 +217,7 @@
         <div style="display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;">
           <button class="btn btn-pri" onclick="abrirCrear()">＋ Nueva dinámica</button>
           <button class="btn btn-ghost" onclick="abrirRuletaLibre()">🎡 Ruleta libre</button>
+          <button class="btn btn-navidad" onclick="abrirConfigNavidad()">🎄 Rifa Navideña</button>
         </div>
 
         <div id="lista-dinamicas"><div class="cargando">Cargando…</div></div>
@@ -408,6 +418,65 @@
       <div class="modal-acc">
         <button class="btn btn-ghost" onclick="cerrarPegar()">Cancelar</button>
         <button class="btn btn-pri" onclick="guardarPegar()">Insertar participantes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal configurar página pública Rifa Navideña -->
+  <div class="overlay" id="modal-navidad" onclick="if(event.target===this)cerrarConfigNavidad()">
+    <div class="modal" style="max-width:540px;max-height:88vh;overflow-y:auto;">
+      <div class="modal-head"><h3>🎄 Página pública · Rifa Navideña</h3><button class="modal-x" onclick="cerrarConfigNavidad()">✕</button></div>
+
+      <div class="nav-link-bar">
+        <code>https://alushe.store/rifanavidena</code>
+        <button class="btn btn-pri" style="padding:6px 11px;font-size:11px;" onclick="copiarLigaRifa()">Copiar liga</button>
+        <a href="/rifanavidena" target="_blank" class="btn btn-ghost" style="padding:6px 11px;font-size:11px;text-decoration:none;">Abrir ↗</a>
+      </div>
+
+      <div class="field">
+        <label>Dinámica donde caen los registros</label>
+        <select id="nav-dinamica"></select>
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label>Estado de registros</label>
+          <select id="nav-activa">
+            <option value="true">🟢 Abiertos</option>
+            <option value="false">🔴 Cerrados / Pausados</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Cupo máximo (0 = sin límite)</label>
+          <input type="number" id="nav-cupo" min="0" max="5000" placeholder="200">
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label>Etiqueta de edición</label>
+          <input type="text" id="nav-edicion" placeholder="Edición 2026" maxlength="40">
+        </div>
+        <div class="field">
+          <label>Fecha y hora del sorteo</label>
+          <input type="datetime-local" id="nav-fecha">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Texto de bienvenida</label>
+        <textarea id="nav-sub" style="min-height:68px;" maxlength="260"></textarea>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0 8px;">
+        <label style="font-size:12px;font-weight:800;">🎁 Premios mostrados en la página</label>
+        <button type="button" class="btn btn-ghost" style="padding:5px 10px;font-size:11px;" onclick="agregarPremioNav()">＋ Agregar premio</button>
+      </div>
+      <div id="nav-premios-lista"></div>
+
+      <div class="modal-acc">
+        <button class="btn btn-ghost" onclick="cerrarConfigNavidad()">Cancelar</button>
+        <button class="btn btn-pri" id="btn-guardar-nav" onclick="guardarConfigNavidad()">💾 Guardar cambios</button>
       </div>
     </div>
   </div>
@@ -615,10 +684,11 @@
       if (!boletos.length){ cont.innerHTML=`<div class="vacio">Sin participantes todavía.</div>`; return; }
       cont.innerHTML = boletos.map((b,i)=>`
         <div class="part-item">
-          <div class="part-num">${i+1}</div>
+          <div class="part-num">${b.numero ? '#'+b.numero : (i+1)}</div>
           <div class="part-info">
             <div class="part-nombre">${esc(b.comprador||'(sin nombre)')}</div>
-            ${b.contacto?`<div class="part-contacto">📱 ${esc(b.contacto)}</div>`:''}
+            ${b.contacto?`<div class="part-contacto">📱 ${esc(b.contacto)}${b.red_social?` · ${esc(b.red_social)}`:''}</div>`:''}
+            ${(b.punto_entrega||b.compra_reciente)?`<div class="part-meta">${b.punto_entrega?`📍 ${esc(b.punto_entrega)}`:''}${b.punto_entrega&&b.compra_reciente?' · ':''}${b.compra_reciente?`🛍️ ${esc(b.compra_reciente)}`:''}</div>`:''}
           </div>
           <span class="part-estado ${b.estado}">${b.estado}</span>
           <button class="icon-btn" onclick="editarBoletoLista(${b.id})">✏️</button>
@@ -994,6 +1064,132 @@
           {transform:`translateY(${stage.offsetHeight+40}px) rotate(${Math.random()*720}deg)`,opacity:.9}
         ],{duration:dur,easing:'ease-in'}).onfinish=()=>c.remove();
       }
+    }
+
+
+    // ════════ CONFIG RIFA NAVIDEÑA (/rifanavidena) ════════
+    let navPremios = [];
+
+    function isoALocalInput(iso){
+      if(!iso) return '2026-12-24T20:00';
+      const d = new Date(iso);
+      if(isNaN(d)) return '2026-12-24T20:00';
+      const pad = n => String(n).padStart(2,'0');
+      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    async function abrirConfigNavidad(){
+      if (!dinamicas.length) await cargarDinamicas();
+      const sel = document.getElementById('nav-dinamica');
+      sel.innerHTML = dinamicas.map(d => `<option value="${d.id}">${esc(d.nombre)} (${d.estado})</option>`).join('') || '<option value="">Crea una dinámica primero</option>';
+
+      const { data, error } = await sb.from('rifa_config').select('*').eq('slug','rifanavidena').maybeSingle();
+      if (error){
+        toast('Falta correr sql/rifa_navidena.sql en Supabase','error');
+        return;
+      }
+      const cfg = data || {
+        dinamica_id: dinamicas[0]?.id || null,
+        activa: true,
+        edicion: 'Edición 2026',
+        subtitulo: 'Gracias por acompañarnos todo el año. Regístrate en menos de 1 minuto, personaliza tu Boleto Dorado y participa en nuestra ruleta navideña en vivo.',
+        fecha_sorteo: '2026-12-24T20:00:00-06:00',
+        cupo_max: 200,
+        premios: []
+      };
+      if (cfg.dinamica_id) sel.value = String(cfg.dinamica_id);
+      document.getElementById('nav-activa').value = cfg.activa ? 'true' : 'false';
+      document.getElementById('nav-cupo').value = cfg.cupo_max ?? 200;
+      document.getElementById('nav-edicion').value = cfg.edicion || 'Edición 2026';
+      document.getElementById('nav-fecha').value = isoALocalInput(cfg.fecha_sorteo);
+      document.getElementById('nav-sub').value = cfg.subtitulo || '';
+      navPremios = Array.isArray(cfg.premios) ? JSON.parse(JSON.stringify(cfg.premios)) : [];
+      renderPremiosNav();
+      document.getElementById('modal-navidad').classList.add('abierto');
+    }
+
+    function cerrarConfigNavidad(){
+      document.getElementById('modal-navidad').classList.remove('abierto');
+    }
+
+    function copiarLigaRifa(){
+      navigator.clipboard?.writeText('https://alushe.store/rifanavidena')
+        .then(()=>toast('✓ Liga copiada: alushe.store/rifanavidena'))
+        .catch(()=>prompt('Copia la liga:', 'https://alushe.store/rifanavidena'));
+    }
+
+    function renderPremiosNav(){
+      const el = document.getElementById('nav-premios-lista');
+      if (!navPremios.length){
+        el.innerHTML = '<div style="font-size:12px;color:var(--ink-lt);text-align:center;padding:12px;">Sin premios configurados. Agrega el primero 👆</div>';
+        return;
+      }
+      el.innerHTML = navPremios.map((p,i)=>`
+        <div class="premio-ed-card">
+          <div class="premio-ed-top">
+            <span>Premio ${i+1}</span>
+            <div style="display:flex;gap:4px;">
+              ${i>0?`<button type="button" class="icon-btn" style="width:26px;height:26px;font-size:11px;" onclick="moverPremioNav(${i},-1)">↑</button>`:''}
+              ${i<navPremios.length-1?`<button type="button" class="icon-btn" style="width:26px;height:26px;font-size:11px;" onclick="moverPremioNav(${i},1)">↓</button>`:''}
+              <button type="button" class="icon-btn" style="width:26px;height:26px;font-size:11px;" onclick="eliminarPremioNav(${i})">🗑️</button>
+            </div>
+          </div>
+          <div class="grid2">
+            <input type="text" placeholder="Etiqueta (ej. 🏆 1er Lugar)" value="${esc(p.rank||'')}" oninput="navPremios[${i}].rank=this.value">
+            <input type="text" placeholder="Nombre del premio" value="${esc(p.titulo||'')}" oninput="navPremios[${i}].titulo=this.value">
+          </div>
+          <input type="text" placeholder="Descripción breve" value="${esc(p.descripcion||'')}" oninput="navPremios[${i}].descripcion=this.value">
+          <input type="url" placeholder="URL de foto (https://... o /assets/images/...)" value="${esc(p.img||'')}" oninput="navPremios[${i}].img=this.value">
+        </div>
+      `).join('');
+    }
+
+    function agregarPremioNav(){
+      navPremios.push({ rank: `🎁 Premio ${navPremios.length+1}`, titulo: '', descripcion: '', img: '', featured: navPremios.length===0 });
+      renderPremiosNav();
+    }
+    function eliminarPremioNav(i){
+      navPremios.splice(i,1); renderPremiosNav();
+    }
+    function moverPremioNav(i, dir){
+      const j = i + dir;
+      if (j < 0 || j >= navPremios.length) return;
+      [navPremios[i], navPremios[j]] = [navPremios[j], navPremios[i]];
+      renderPremiosNav();
+    }
+
+    async function guardarConfigNavidad(){
+      const btn = document.getElementById('btn-guardar-nav');
+      const dinId = parseInt(document.getElementById('nav-dinamica').value) || null;
+      const fechaVal = document.getElementById('nav-fecha').value;
+      const fechaIso = fechaVal ? new Date(fechaVal).toISOString() : '2026-12-24T20:00:00-06:00';
+      const premiosLimpios = navPremios
+        .filter(p => (p.titulo||'').trim())
+        .map((p, idx) => ({
+          rank: (p.rank||'').trim(),
+          titulo: (p.titulo||'').trim(),
+          descripcion: (p.descripcion||'').trim(),
+          img: (p.img||'').trim(),
+          featured: idx === 0
+        }));
+
+      btn.disabled = true; btn.textContent = 'Guardando…';
+      const fila = {
+        slug: 'rifanavidena',
+        dinamica_id: dinId,
+        activa: document.getElementById('nav-activa').value === 'true',
+        edicion: document.getElementById('nav-edicion').value.trim() || 'Edición 2026',
+        subtitulo: document.getElementById('nav-sub').value.trim(),
+        fecha_sorteo: fechaIso,
+        cupo_max: Math.max(0, parseInt(document.getElementById('nav-cupo').value) || 0),
+        premios: premiosLimpios,
+        actualizado: new Date().toISOString()
+      };
+      const { error } = await sb.from('rifa_config').upsert(fila, { onConflict: 'slug' });
+      btn.disabled = false; btn.textContent = '💾 Guardar cambios';
+      if (error){ toast('Error: ' + error.message, 'error'); return; }
+      cerrarConfigNavidad();
+      toast('🎄 Rifa Navideña actualizada en vivo');
     }
 
     // Redibujar al cambiar tamaño
