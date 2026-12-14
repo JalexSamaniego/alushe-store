@@ -190,7 +190,39 @@
     .btn-navidad{background:linear-gradient(135deg,#0f3326,#1a523e);color:#fce49c;border:1.5px solid #d4a63a;}
     .btn-navidad:hover{filter:brightness(1.12);}
     .part-meta{font-size:11px;color:var(--ink-lt);margin-top:3px;line-height:1.4;}
-    .premio-ed-card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;}
+.premio-ed-card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start;}
+    .premio-thumb{width:54px;height:54px;border-radius:10px;flex-shrink:0;overflow:hidden;background:var(--cream);border:1px solid var(--line);display:grid;place-items:center;font-size:20px;}
+    .premio-thumb img{width:100%;height:100%;object-fit:cover;}
+    .premio-ed-body{flex:1;min-width:0;}
+    .premio-toolbar{display:flex;gap:8px;margin:14px 0 10px;flex-wrap:wrap;}
+    .premio-toolbar .btn{flex:1;min-width:140px;padding:9px 12px;font-size:12px;}
+
+    /* Galería selector de productos del catálogo */
+    .picker-overlay{position:fixed;inset:0;z-index:260;background:rgba(15,20,18,.62);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:14px;}
+    .picker-overlay.abierto{display:flex;}
+    .picker-modal{background:#fff;border-radius:18px;width:100%;max-width:620px;max-height:86vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.38);}
+    .pk-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;}
+    .pk-head h3{font-size:15px;font-weight:800;}
+    .pk-search-bar{padding:10px 16px 8px;background:var(--bg);border-bottom:1px solid var(--line);}
+    .pk-search{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:13px;background:#fff;outline:none;margin-bottom:8px;}
+    .pk-search:focus{border-color:var(--green);}
+    .pk-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:3px;}
+    .pk-chip{padding:5px 11px;border-radius:999px;font-size:11px;font-weight:700;background:#fff;border:1px solid var(--line);color:var(--ink-mid);white-space:nowrap;}
+    .pk-chip.active{background:var(--ink);color:var(--cream);border-color:var(--ink);}
+    .pk-grid{padding:12px 16px;overflow-y:auto;flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+    @media(max-width:540px){.pk-grid{grid-template-columns:repeat(2,1fr);}}
+    .pk-item{border:2px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;cursor:pointer;position:relative;transition:.14s;display:flex;flex-direction:column;}
+    .pk-item:hover{border-color:var(--ink-lt);transform:translateY(-2px);}
+    .pk-item.selected{border-color:var(--green);box-shadow:0 0 0 3px rgba(37,211,102,.18);}
+    .pk-img{aspect-ratio:1;background:var(--cream);overflow:hidden;position:relative;display:grid;place-items:center;font-size:26px;}
+    .pk-img img{width:100%;height:100%;object-fit:cover;}
+    .pk-check{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.92);border:2px solid #ccc;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff;}
+    .pk-item.selected .pk-check{background:var(--green);border-color:var(--green);}
+    .pk-agot{position:absolute;top:6px;left:6px;background:rgba(26,26,24,.72);color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:6px;}
+    .pk-info{padding:7px 8px;}
+    .pk-name{font-size:11px;font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:28px;}
+    .pk-price{font-size:11.5px;font-weight:800;color:#0f3326;margin-top:3px;}
+    .pk-foot{padding:11px 16px;border-top:1px solid var(--line);background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
     .premio-ed-top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;font-size:12px;font-weight:800;}
     .premio-ed-card input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:12.5px;background:#fff;margin-bottom:6px;}
     .nav-link-bar{display:flex;gap:8px;align-items:center;background:#0f3326;color:#fce49c;padding:10px 12px;border-radius:10px;margin-bottom:14px;font-size:12px;flex-wrap:wrap;}
@@ -225,7 +257,10 @@
 
       <!-- ── DETALLE DE DINÁMICA ── -->
       <section class="vista" id="vista-detalle">
-        <button class="btn btn-ghost" style="margin-bottom:14px;padding:8px 14px;" onclick="volverLista()">← Volver</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+          <button class="btn btn-ghost" style="padding:8px 14px;" onclick="volverLista()">← Volver</button>
+          <button class="btn btn-navidad" id="det-btn-navidad" style="display:none;padding:8px 13px;font-size:12px;" onclick="abrirConfigNavidad()">🎄 Editar página pública</button>
+        </div>
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
           <div>
             <h1 class="t" id="det-nombre">—</h1>
@@ -468,15 +503,41 @@
         <textarea id="nav-sub" style="min-height:68px;" maxlength="260"></textarea>
       </div>
 
-      <div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0 8px;">
-        <label style="font-size:12px;font-weight:800;">🎁 Premios mostrados en la página</label>
-        <button type="button" class="btn btn-ghost" style="padding:5px 10px;font-size:11px;" onclick="agregarPremioNav()">＋ Agregar premio</button>
+      <div style="margin:14px 0 4px;">
+        <label style="font-size:12px;font-weight:800;display:block;">🎁 Premios mostrados en la página</label>
+        <div class="premio-toolbar">
+          <button type="button" class="btn btn-navidad" onclick="abrirGaleriaCatalogo()">🛍️ Elegir del catálogo</button>
+          <button type="button" class="btn btn-ghost" onclick="agregarPremioNav()">＋ Premio personalizado</button>
+        </div>
       </div>
       <div id="nav-premios-lista"></div>
 
       <div class="modal-acc">
         <button class="btn btn-ghost" onclick="cerrarConfigNavidad()">Cancelar</button>
         <button class="btn btn-pri" id="btn-guardar-nav" onclick="guardarConfigNavidad()">💾 Guardar cambios</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Mini-modal Galería Visual del Catálogo (Opción A) -->
+  <div class="picker-overlay" id="picker-catalogo" onclick="if(event.target===this)cerrarGaleriaCatalogo()">
+    <div class="picker-modal">
+      <div class="pk-head">
+        <h3>🛍️ Elegir premios de tu catálogo</h3>
+        <button type="button" class="modal-x" onclick="cerrarGaleriaCatalogo()">✕</button>
+      </div>
+      <div class="pk-search-bar">
+        <input type="text" class="pk-search" id="pk-search" placeholder="🔍 Buscar producto por nombre…" oninput="renderGaleriaCatalogo()">
+        <div class="pk-chips" id="pk-chips"></div>
+      </div>
+      <div class="pk-grid" id="pk-grid"></div>
+      <div class="pk-foot">
+        <span style="font-size:12px;font-weight:700;color:var(--ink-mid)" id="pk-sel-txt">0 seleccionados</span>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-ghost" style="padding:8px 14px;font-size:12px;" onclick="cerrarGaleriaCatalogo()">Cancelar</button>
+          <button type="button" class="btn btn-pri" style="padding:8px 14px;font-size:12px;" id="pk-confirm-btn" onclick="confirmarGaleriaCatalogo()">＋ Agregar seleccionados</button>
+        </div>
       </div>
     </div>
   </div>
@@ -636,6 +697,7 @@
       document.getElementById('det-nombre').textContent = dinActual.nombre;
       document.getElementById('det-premio').textContent = dinActual.premio ? '🎁 '+dinActual.premio : '';
       document.getElementById('det-add-btn').textContent = dinActual.tipo==='numerada' ? '＋ Vender boleto' : '＋ Agregar participante';
+      verificarBotonNavidadDetalle();
       await cargarBoletos();
     }
 
@@ -1118,30 +1180,171 @@
         .catch(()=>prompt('Copia la liga:', 'https://alushe.store/rifanavidena'));
     }
 
+    let catalogoCache = [];
+    let pkCatActiva = 'Todos';
+    let pkSeleccion = new Set();
+
+    function normTxt(t){
+      return (t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+    }
+    function rankAutoNav(idx){
+      return ['🏆 1er Lugar','🥈 2do Lugar','🥉 3er Lugar'][idx] || `🎁 Premio ${idx+1}`;
+    }
+
+    async function verificarBotonNavidadDetalle(){
+      const btn = document.getElementById('det-btn-navidad');
+      if (!btn || !dinActual) return;
+      btn.style.display = 'none';
+      try {
+        const { data } = await sb.from('rifa_config').select('dinamica_id').eq('slug','rifanavidena').maybeSingle();
+        if (data && Number(data.dinamica_id) === Number(dinActual.id)) {
+          btn.style.display = 'inline-flex';
+        }
+      } catch(e){}
+    }
+
     function renderPremiosNav(){
       const el = document.getElementById('nav-premios-lista');
       if (!navPremios.length){
-        el.innerHTML = '<div style="font-size:12px;color:var(--ink-lt);text-align:center;padding:12px;">Sin premios configurados. Agrega el primero 👆</div>';
+        el.innerHTML = '<div style="font-size:12px;color:var(--ink-lt);text-align:center;padding:16px;">Sin premios configurados. Elige del catálogo o agrega uno personalizado 👆</div>';
         return;
       }
       el.innerHTML = navPremios.map((p,i)=>`
         <div class="premio-ed-card">
-          <div class="premio-ed-top">
-            <span>Premio ${i+1}</span>
-            <div style="display:flex;gap:4px;">
-              ${i>0?`<button type="button" class="icon-btn" style="width:26px;height:26px;font-size:11px;" onclick="moverPremioNav(${i},-1)">↑</button>`:''}
-              ${i<navPremios.length-1?`<button type="button" class="icon-btn" style="width:26px;height:26px;font-size:11px;" onclick="moverPremioNav(${i},1)">↓</button>`:''}
-              <button type="button" class="icon-btn" style="width:26px;height:26px;font-size:11px;" onclick="eliminarPremioNav(${i})">🗑️</button>
+          <div class="premio-thumb" id="nav-pthumb-${i}">
+            ${p.img ? `<img src="${esc(p.img)}" alt="" onerror="this.remove()">` : '🎁'}
+          </div>
+          <div class="premio-ed-body">
+            <div class="premio-ed-top">
+              <span>Premio ${i+1}${i===0?' · Destacado':''}</span>
+              <div style="display:flex;gap:4px;">
+                ${i>0?`<button type="button" class="icon-btn" style="width:26px;height:26px;font-size:11px;" onclick="moverPremioNav(${i},-1)">↑</button>`:''}
+                ${i<navPremios.length-1?`<button type="button" class="icon-btn" style="width:26px;height:26px;font-size:11px;" onclick="moverPremioNav(${i},1)">↓</button>`:''}
+                <button type="button" class="icon-btn" style="width:26px;height:26px;font-size:11px;" onclick="eliminarPremioNav(${i})">🗑️</button>
+              </div>
             </div>
+            <div class="grid2">
+              <input type="text" placeholder="Etiqueta (ej. 🏆 1er Lugar)" value="${esc(p.rank||'')}" oninput="navPremios[${i}].rank=this.value">
+              <input type="text" placeholder="Nombre del premio" value="${esc(p.titulo||'')}" oninput="navPremios[${i}].titulo=this.value">
+            </div>
+            <input type="text" placeholder="Descripción breve" value="${esc(p.descripcion||'')}" oninput="navPremios[${i}].descripcion=this.value">
+            <input type="url" placeholder="URL de foto (https://... o /assets/images/...)" value="${esc(p.img||'')}" oninput="navPremios[${i}].img=this.value;actualizarThumbPremio(${i},this.value)" style="margin-bottom:0;">
           </div>
-          <div class="grid2">
-            <input type="text" placeholder="Etiqueta (ej. 🏆 1er Lugar)" value="${esc(p.rank||'')}" oninput="navPremios[${i}].rank=this.value">
-            <input type="text" placeholder="Nombre del premio" value="${esc(p.titulo||'')}" oninput="navPremios[${i}].titulo=this.value">
-          </div>
-          <input type="text" placeholder="Descripción breve" value="${esc(p.descripcion||'')}" oninput="navPremios[${i}].descripcion=this.value">
-          <input type="url" placeholder="URL de foto (https://... o /assets/images/...)" value="${esc(p.img||'')}" oninput="navPremios[${i}].img=this.value">
         </div>
       `).join('');
+    }
+
+    function actualizarThumbPremio(i, url){
+      const t = document.getElementById('nav-pthumb-'+i);
+      if (!t) return;
+      const u = (url||'').trim();
+      t.innerHTML = u ? `<img src="${esc(u)}" alt="" onerror="this.remove()">` : '🎁';
+    }
+
+    async function abrirGaleriaCatalogo(){
+      pkSeleccion.clear();
+      pkCatActiva = 'Todos';
+      document.getElementById('pk-search').value = '';
+      document.getElementById('picker-catalogo').classList.add('abierto');
+      const grid = document.getElementById('pk-grid');
+
+      if (!catalogoCache.length){
+        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--ink-lt);font-size:13px;padding:30px 0;">Cargando tu catálogo…</div>';
+        const { data, error } = await sb.from('productos')
+          .select('id,nombre,precio,categoria,estado,url_github,url_imagen')
+          .order('nombre');
+        if (error){
+          grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--red);font-size:13px;padding:30px 0;">Error al cargar catálogo.</div>';
+          return;
+        }
+        catalogoCache = (data||[]).filter(x => x.nombre).sort((a,b) => {
+          const agA = (a.estado||'') === 'Agotado' ? 1 : 0;
+          const agB = (b.estado||'') === 'Agotado' ? 1 : 0;
+          return agA - agB || a.nombre.localeCompare(b.nombre);
+        });
+      }
+      renderChipsGaleria();
+      renderGaleriaCatalogo();
+      setTimeout(() => document.getElementById('pk-search').focus(), 60);
+    }
+
+    function cerrarGaleriaCatalogo(){
+      document.getElementById('picker-catalogo').classList.remove('abierto');
+    }
+
+    function renderChipsGaleria(){
+      const cats = ['Todos', ...new Set(catalogoCache.map(p => (p.categoria||'').trim()).filter(Boolean))]
+        .sort((a,b) => a==='Todos' ? -1 : a.localeCompare(b));
+      document.getElementById('pk-chips').innerHTML = cats.map(c =>
+        `<button type="button" class="pk-chip${c===pkCatActiva?' active':''}" onclick="seleccionarCatGaleria(this.dataset.cat)" data-cat="${esc(c)}">${esc(c)}</button>`
+      ).join('');
+    }
+
+    function seleccionarCatGaleria(cat){
+      pkCatActiva = cat;
+      renderChipsGaleria();
+      renderGaleriaCatalogo();
+    }
+
+    function renderGaleriaCatalogo(){
+      const q = normTxt(document.getElementById('pk-search').value);
+      const filtrados = catalogoCache.filter(p =>
+        (pkCatActiva === 'Todos' || (p.categoria||'').trim() === pkCatActiva) &&
+        (!q || normTxt(p.nombre).includes(q))
+      );
+      const grid = document.getElementById('pk-grid');
+      if (!filtrados.length){
+        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--ink-lt);font-size:13px;padding:30px 0;">Sin productos que coincidan.</div>';
+      } else {
+        grid.innerHTML = filtrados.slice(0, 80).map(p => {
+          const sel = pkSeleccion.has(p.id);
+          const src = (p.url_github||'').trim() || (p.url_imagen||'').trim();
+          const agot = (p.estado||'') === 'Agotado';
+          return `
+            <div class="pk-item${sel?' selected':''}" onclick="toggleSelCatalogo(${p.id})">
+              <div class="pk-img">
+                ${src ? `<img src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">` : '🛍️'}
+                ${agot ? '<span class="pk-agot">Agotado</span>' : ''}
+                <span class="pk-check">${sel ? '✓' : ''}</span>
+              </div>
+              <div class="pk-info">
+                <div class="pk-name">${esc(p.nombre)}</div>
+                <div class="pk-price">${esc(p.precio||'')}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      const n = pkSeleccion.size;
+      document.getElementById('pk-sel-txt').textContent = `${n} seleccionado${n===1?'':'s'}`;
+      document.getElementById('pk-confirm-btn').textContent = n ? `＋ Agregar ${n} premio${n===1?'':'s'}` : '＋ Agregar seleccionados';
+    }
+
+    function toggleSelCatalogo(id){
+      if (pkSeleccion.has(id)) pkSeleccion.delete(id);
+      else pkSeleccion.add(id);
+      renderGaleriaCatalogo();
+    }
+
+    function confirmarGaleriaCatalogo(){
+      if (!pkSeleccion.size){ cerrarGaleriaCatalogo(); return; }
+      let agregados = 0;
+      for (const id of pkSeleccion){
+        const p = catalogoCache.find(x => x.id === id);
+        if (!p) continue;
+        const src = (p.url_github||'').trim() || (p.url_imagen||'').trim();
+        navPremios.push({
+          rank: rankAutoNav(navPremios.length),
+          titulo: p.nombre,
+          descripcion: p.categoria ? `Artículo especial de ${p.categoria}.` : 'Artículo seleccionado de Alushe Store.',
+          img: src,
+          featured: navPremios.length === 0
+        });
+        agregados++;
+      }
+      cerrarGaleriaCatalogo();
+      renderPremiosNav();
+      if (agregados) toast(`✓ ${agregados} premio${agregados===1?'':'s'} agregado${agregados===1?'':'s'} del catálogo`);
     }
 
     function agregarPremioNav(){
