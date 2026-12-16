@@ -1389,6 +1389,45 @@
     .dsh .ec-borrar { background: none; color: var(--ink-lt); font-size: 14px; padding: 2px 6px; border-radius: 6px; }
     .dsh .ec-borrar:hover { background: #fde8ee; color: var(--bad); }
 
+    /* Bitácora del POS */
+    .dsh .bt-filtros { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .dsh .bt-fecha { display: inline-flex; align-items: center; gap: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font-family: var(--mono); font-size: 12px; }
+    .dsh .bt-fecha input { border: none; background: none; font-family: var(--mono); font-size: 12px; outline: none; width: 122px; color: var(--ink); }
+    .dsh .bt-sel { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px; font-family: var(--mono); font-size: 12px; outline: none; color: var(--ink); }
+    .dsh .bt-buscar { flex: 1; min-width: 180px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; font-size: 13px; outline: none; }
+    .dsh .bt-buscar:focus, .dsh .bt-sel:focus { border-color: var(--ink); }
+    .dsh .bt-resumen { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 12px 0; }
+    @media (min-width: 760px) { .dsh .bt-resumen { grid-template-columns: repeat(4, 1fr); } }
+    .dsh .bt-resumen .card { padding: 13px 15px; }
+    .dsh .bt-resumen .l { font-family: var(--mono); font-size: 10px; letter-spacing: .6px; text-transform: uppercase; color: var(--ink-lt); }
+    .dsh .bt-resumen .v { font-family: var(--mono); font-size: 22px; font-weight: 500; letter-spacing: -.6px; margin-top: 6px; }
+    .dsh .bt-tabla-wrap { overflow-x: auto; }
+    .dsh table.bt-log { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 760px; }
+    .dsh table.bt-log th { font-family: var(--mono); font-weight: 400; font-size: 10.5px; letter-spacing: .4px; text-transform: uppercase; color: var(--ink-lt); text-align: left; padding: 10px; border-bottom: 1px solid var(--line); background: var(--surface); white-space: nowrap; }
+    .dsh table.bt-log th[data-s] { cursor: pointer; }
+    .dsh table.bt-log th.num, .dsh table.bt-log td.num { text-align: right; }
+    .dsh table.bt-log td { padding: 9px 10px; border-bottom: 1px solid #f1f0e1; vertical-align: middle; }
+    .dsh table.bt-log tr:hover td { background: #fbfaf1; }
+    .dsh table.bt-log td:nth-child(4) { white-space: nowrap; }
+    .dsh table.bt-log td.mono { font-family: var(--mono); font-size: 12px; white-space: nowrap; }
+    .dsh .bt-prod { display: flex; align-items: center; gap: 10px; min-width: 220px; }
+    .dsh .bt-prod b { font-weight: 600; display: block; max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dsh .bt-th { width: 34px; height: 34px; border-radius: 8px; background: var(--cream); overflow: hidden; flex-shrink: 0; }
+    .dsh .bt-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .dsh .bt-stock { font-family: var(--mono); font-size: 12px; white-space: nowrap; color: var(--ink-mid); }
+    .dsh .bt-stock b { color: var(--ink); font-weight: 500; }
+    .dsh .bt-quien small { display: block; font-family: var(--mono); font-size: 10px; color: var(--ink-lt); max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dsh .bt-pag { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; font-family: var(--mono); font-size: 11.5px; color: var(--ink-lt); }
+    .dsh .bt-pag button { border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; background: var(--surface); font-family: var(--mono); font-size: 11.5px; color: var(--ink); }
+    .dsh .bt-pag button:disabled { opacity: .4; cursor: default; }
+    .dsh .tag { display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 10.5px; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+    .dsh .tag.venta { background: #e6f5ec; color: var(--good); }
+    .dsh .tag.reverso { background: #fde8ee; color: var(--bad); }
+    .dsh .tag.apartado { background: #fff4dc; color: var(--warn); }
+    .dsh .tag.entrada { background: #e8eefb; color: var(--azul); }
+    .dsh .tag.salida { background: #f3e9f7; color: #7a3d8f; }
+    .dsh .tag.ajuste { background: #f1f0e1; color: var(--ink-mid); }
+
     .dsh .skel { display: inline-block; height: 1em; width: 70%; border-radius: 6px; background: linear-gradient(90deg,#efeedd 25%,#f7f6ea 50%,#efeedd 75%); background-size: 200% 100%; animation: skel 1.3s infinite; }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1568,6 +1607,7 @@
           <button type="button" class="q primary" onclick="irANuevo()"><span>＋</span>Nuevo producto</button>
           <button type="button" class="q" onclick="irACortes()"><span>🧾</span>Estado de cuenta</button>
           <button type="button" class="q" onclick="irAInventario()"><span>📦</span>Inventario y stock</button>
+          <button type="button" class="q" onclick="irABitacora()"><span>🗒</span>Bitácora del POS</button>
           <button type="button" class="q" onclick="irAGestionar()"><span>📋</span>Gestionar productos</button>
           <button type="button" class="q" onclick="irA('banners')"><span>🖼</span>Banners</button>
           <button type="button" class="q" onclick="location.href='/admin/dinamicas'"><span>🎡</span>Dinámicas y rifas</button>
@@ -1904,6 +1944,14 @@
         <h1 class="titulo-vista">Inventario</h1>
         <p class="subtitulo-vista" id="inv-subtitulo">Control de existencias y stock</p>
 
+        <button type="button" class="accion-secundaria" onclick="irABitacora()" style="margin-bottom:16px">
+          <div class="accion-secundaria-izq">
+            <div class="accion-secundaria-icono">🧾</div>
+            <div>Bitácora del POS<small style="display:block;font-family:var(--mono);font-weight:400;font-size:11px;color:var(--ink-lt)">todos los movimientos por fecha</small></div>
+          </div>
+          <span class="accion-secundaria-flecha">›</span>
+        </button>
+
         <div class="stats-grid" style="grid-template-columns:repeat(2,1fr);">
           <div class="stat-tile">
             <div class="stat-tile-num" id="inv-unidades">—</div>
@@ -1932,6 +1980,52 @@
         </div>
 
         <div id="inv-lista"><div class="cargando-lista">⏳ Cargando...</div></div>
+      </section>
+
+      <!-- ───── BITÁCORA DEL POS (movimientos_inventario) ───── -->
+      <section class="vista" id="vista-bitacora">
+       <div class="dsh">
+        <button type="button" class="tbl-toggle" onclick="irAInventario()" style="margin:0 0 14px;text-decoration:none">← Volver a inventario</button>
+        <div class="hello">
+          <div>
+            <p>Inventario · movimientos</p>
+            <h1>Bitácora del <em class="holo">POS</em></h1>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="bt-filtros">
+            <div class="seg" id="bt-presets">
+              <button type="button" data-p="hoy">Hoy</button><button type="button" data-p="7" class="on">7 días</button><button type="button" data-p="30">30 días</button><button type="button" data-p="mes">Este mes</button>
+            </div>
+            <label class="bt-fecha">De <input type="date" id="bt-desde"></label>
+            <label class="bt-fecha">a <input type="date" id="bt-hasta"></label>
+          </div>
+          <div class="bt-filtros" style="margin-top:8px">
+            <select class="bt-sel" id="bt-tipo">
+              <option value="">Todos los tipos</option><option value="venta">Ventas</option><option value="reverso">Reversos</option>
+              <option value="apartado">Apartados</option><option value="entrada">Entradas</option><option value="salida">Otras salidas</option><option value="ajuste">Ajustes</option>
+            </select>
+            <select class="bt-sel" id="bt-quien"><option value="">Todos</option><option>Dulce</option><option>Alejandro</option><option value="Sin asignar">Otros</option></select>
+            <input class="bt-buscar" id="bt-buscar" placeholder="Buscar producto o motivo…">
+          </div>
+        </div>
+
+        <div class="bt-resumen" id="bt-resumen"></div>
+
+        <div class="card">
+          <div class="bt-tabla-wrap">
+            <table class="bt-log">
+              <thead><tr>
+                <th data-s="creado">Fecha ↓</th><th>Tipo</th><th data-s="nombre">Producto</th><th>Motivo</th>
+                <th class="num" data-s="pz">Piezas</th><th class="num">Stock</th><th>Quién</th>
+              </tr></thead>
+              <tbody id="bt-body"><tr><td colspan="7"><div class="vacio">Cargando…</div></td></tr></tbody>
+            </table>
+          </div>
+          <div class="bt-pag"><span id="bt-info"></span><span><button type="button" id="bt-prev">← Anterior</button> <button type="button" id="bt-next">Siguiente →</button></span></div>
+        </div>
+       </div>
       </section>
 
       <!-- ───── ESTADO DE CUENTA (cortes) ───── -->
@@ -2406,7 +2500,8 @@
       // Estado activo del nav inferior
       document.querySelectorAll('.bottom-nav-item').forEach(b =>
         b.classList.toggle('activo', b.dataset.nav === vista));
-      document.body.classList.toggle('en-dash', vista === 'dashboard' || vista === 'cortes');
+      document.body.classList.toggle('en-dash', vista === 'dashboard' || vista === 'cortes' || vista === 'bitacora');
+      document.querySelectorAll('.bottom-nav-item').forEach(b => { if (vista === 'bitacora' && b.dataset.nav === 'inventario') b.classList.add('activo'); });
       if (vista === 'dashboard' && DSH.productos.length) setTimeout(renderDashboard, 30);
       if (vista === 'banners') cargarBanners();
       if (vista === 'entrega') cargarPuntos();
@@ -3141,6 +3236,148 @@
       ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
       ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
       drop.addEventListener('drop', e => { const f = [...(e.dataTransfer?.files || [])]; if (f.length) leerRespaldos(f); });
+    })();
+
+    // ═══════════════════════════════════════
+    // BITÁCORA DEL POS — movimientos_inventario por rango de fechas
+    // ═══════════════════════════════════════
+    const BT = { movs: [], porId: {}, pag: 0, porPag: 25, orden: 'creado', dir: -1, rango: '' };
+    const BT_TIPOS = {
+      venta:    { ico: '▼', txt: 'Venta' },
+      reverso:  { ico: '↺', txt: 'Reverso' },
+      apartado: { ico: '◷', txt: 'Apartado' },
+      entrada:  { ico: '▲', txt: 'Entrada' },
+      salida:   { ico: '▽', txt: 'Salida' },
+      ajuste:   { ico: '✎', txt: 'Ajuste' }
+    };
+    function btTipo(m) {
+      const c = clasificarMov(m);
+      if (c === 'reverso-apartado') return 'reverso';
+      if (c === 'resurtido') return 'entrada';
+      return c; // venta | apartado | reverso | salida | ajuste
+    }
+    const btIso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+
+    async function irABitacora() {
+      irA('bitacora');
+      if (!document.getElementById('bt-desde').value) btPreset('7', true);
+      if (!DSH.productos.length) {
+        try { const { data } = await sb.from('productos').select('id, nombre, precio, precio_mxn, piezas_por_precio, url_imagen, url_github'); DSH.productos = data || []; } catch {}
+      }
+      await btCargar();
+    }
+
+    function btPreset(p, sinCargar) {
+      const h = new Date(); h.setHours(0, 0, 0, 0);
+      let d = new Date(h);
+      if (p === '7') d = new Date(h.getTime() - 6 * DIA_MS);
+      if (p === '30') d = new Date(h.getTime() - 29 * DIA_MS);
+      if (p === 'mes') d = new Date(h.getFullYear(), h.getMonth(), 1);
+      document.getElementById('bt-desde').value = btIso(d);
+      document.getElementById('bt-hasta').value = btIso(h);
+      document.querySelectorAll('#bt-presets button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+      if (!sinCargar) btCargar();
+    }
+
+    // Trae de Supabase solo el rango elegido (de 1000 en 1000)
+    async function btCargar() {
+      const d = document.getElementById('bt-desde').value, h = document.getElementById('bt-hasta').value;
+      if (!d || !h) return;
+      const desde = new Date(d + 'T00:00:00'), hasta = new Date(h + 'T23:59:59.999');
+      const clave = d + '|' + h;
+      BT.rango = clave;
+      document.getElementById('bt-body').innerHTML = '<tr><td colspan="7"><div class="vacio">Cargando…</div></td></tr>';
+      const filas = [];
+      try {
+        for (let off = 0; off < 50000; off += 1000) {
+          const { data, error } = await sb.from('movimientos_inventario')
+            .select('id, producto_id, tipo, cantidad, stock_anterior, stock_nuevo, motivo, usuario, creado')
+            .gte('creado', desde.toISOString()).lte('creado', hasta.toISOString())
+            .order('creado', { ascending: false }).range(off, off + 999);
+          if (error) throw error;
+          filas.push(...data);
+          if (data.length < 1000) break;
+        }
+      } catch (e) {
+        if (BT.rango !== clave) return;
+        document.getElementById('bt-body').innerHTML = `<tr><td colspan="7"><div class="vacio">No se pudo leer la bitácora (${escHtml(e.message || 'error')}).</div></td></tr>`;
+        document.getElementById('bt-resumen').innerHTML = '';
+        return;
+      }
+      if (BT.rango !== clave) return; // llegó otra consulta más nueva
+      BT.porId = {}; DSH.productos.forEach(p => BT.porId[p.id] = p);
+      BT.movs = filas.map(m => {
+        const p = BT.porId[m.producto_id] || { nombre: 'Producto #' + m.producto_id };
+        const a = Number(m.stock_anterior), n = Number(m.stock_nuevo);
+        return { ...m, p, t: btTipo(m), pz: piezasMov(m), antes: Number.isFinite(a) ? a : null, despues: Number.isFinite(n) ? n : null, quien: vendedorDe(m.usuario), fecha: new Date(m.creado) };
+      });
+      BT.pag = 0;
+      btPintar();
+    }
+
+    function btFiltrados() {
+      const tipo = document.getElementById('bt-tipo').value;
+      const quien = document.getElementById('bt-quien').value;
+      const q = document.getElementById('bt-buscar').value.trim().toLowerCase();
+      return BT.movs.filter(m => (!tipo || m.t === tipo) && (!quien || m.quien === quien)
+        && (!q || String(m.p.nombre).toLowerCase().includes(q) || String(m.motivo || '').toLowerCase().includes(q)));
+    }
+
+    function btPintar() {
+      const lista = btFiltrados();
+      // Resumen del rango (con los filtros aplicados)
+      const suma = t => lista.filter(m => m.t === t).reduce((s, m) => s + m.pz, 0);
+      const reversoVenta = lista.filter(m => clasificarMov(m) === 'reverso').reduce((s, m) => s + m.pz, 0);
+      const venta = lista.filter(m => m.t === 'venta').reduce((s, m) => s + m.pz * (m.p.id ? precioUnitario(m.p) : 0), 0);
+      document.getElementById('bt-resumen').innerHTML = `
+        <div class="card"><div class="l">Movimientos</div><div class="v">${fmtN(lista.length)}</div></div>
+        <div class="card"><div class="l">Piezas vendidas</div><div class="v">${fmtN(suma('venta') - reversoVenta)}</div></div>
+        <div class="card"><div class="l">Venta estimada</div><div class="v">${fmtMx(venta)}</div></div>
+        <div class="card"><div class="l">Apartadas · entradas</div><div class="v">${fmtN(suma('apartado'))} · ${fmtN(suma('entrada'))}</div></div>`;
+
+      const val = m => BT.orden === 'nombre' ? String(m.p.nombre).toLowerCase() : BT.orden === 'pz' ? m.pz : m.fecha.getTime();
+      const ord = [...lista].sort((a, b) => (val(a) > val(b) ? 1 : val(a) < val(b) ? -1 : 0) * BT.dir);
+      const maxPag = Math.max(Math.ceil(ord.length / BT.porPag) - 1, 0);
+      BT.pag = Math.min(BT.pag, maxPag);
+      const ini = BT.pag * BT.porPag, pag = ord.slice(ini, ini + BT.porPag);
+      const signo = m => m.t === 'ajuste' ? '=' : (m.t === 'venta' || m.t === 'apartado' || m.t === 'salida') ? '−' : '+';
+      document.getElementById('bt-body').innerHTML = pag.map(m => {
+        const img = m.p.url_github || m.p.url_imagen;
+        const f = m.fecha;
+        return `<tr>
+          <td class="mono">${f.getDate()} ${MESES_C[f.getMonth()]} ${String(f.getFullYear()).slice(2)} · ${f.toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' })}</td>
+          <td><span class="tag ${m.t}">${BT_TIPOS[m.t].ico} ${BT_TIPOS[m.t].txt}</span></td>
+          <td><div class="bt-prod"><span class="bt-th">${img ? `<img src="${escHtml(img)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span><b title="${escHtml(m.p.nombre)}">${escHtml(m.p.nombre)}</b></div></td>
+          <td style="color:var(--ink-mid)">${escHtml(m.motivo || '—')}</td>
+          <td class="num mono">${signo(m)}${m.t === 'ajuste' ? (m.despues ?? m.cantidad) : m.pz}</td>
+          <td class="num"><span class="bt-stock">${m.antes ?? '—'} → <b>${m.despues ?? '—'}</b></span></td>
+          <td class="bt-quien">${m.quien === 'Sin asignar' ? `—<small title="${escHtml(m.usuario || '')}">${escHtml(m.usuario || 'sin usuario')}</small>` : m.quien}</td></tr>`;
+      }).join('') || '<tr><td colspan="7"><div class="vacio">Sin movimientos en este rango.</div></td></tr>';
+      document.getElementById('bt-info').textContent = ord.length ? `${ini + 1}–${Math.min(ini + BT.porPag, ord.length)} de ${fmtN(ord.length)}` : '';
+      document.getElementById('bt-prev').disabled = BT.pag === 0;
+      document.getElementById('bt-next').disabled = ini + BT.porPag >= ord.length;
+      document.querySelectorAll('table.bt-log th[data-s]').forEach(th => {
+        const base = th.textContent.replace(/ [↑↓]$/, '');
+        th.textContent = base + (th.dataset.s === BT.orden ? (BT.dir < 0 ? ' ↓' : ' ↑') : '');
+      });
+    }
+
+    (function initBitacora() {
+      const $ = id => document.getElementById(id);
+      if (!$('bt-presets')) return;
+      $('bt-presets').addEventListener('click', e => { const b = e.target.closest('button'); if (b) btPreset(b.dataset.p); });
+      ['bt-desde', 'bt-hasta'].forEach(id => $(id).addEventListener('change', () => {
+        document.querySelectorAll('#bt-presets button').forEach(b => b.classList.remove('on'));
+        btCargar();
+      }));
+      ['bt-tipo', 'bt-quien'].forEach(id => $(id).addEventListener('change', () => { BT.pag = 0; btPintar(); }));
+      $('bt-buscar').addEventListener('input', () => { BT.pag = 0; btPintar(); });
+      $('bt-prev').onclick = () => { BT.pag--; btPintar(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+      $('bt-next').onclick = () => { BT.pag++; btPintar(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+      document.querySelectorAll('table.bt-log th[data-s]').forEach(th => th.addEventListener('click', () => {
+        if (BT.orden === th.dataset.s) BT.dir *= -1; else { BT.orden = th.dataset.s; BT.dir = th.dataset.s === 'nombre' ? 1 : -1; }
+        btPintar();
+      }));
     })();
 
     function animarNum(id, destino) {

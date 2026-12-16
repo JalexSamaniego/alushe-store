@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maqueta · Bitácora del POS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Playfair+Display:ital,wght@0,700;1,700&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{
+      --cream:#f6f5ca; --paper:#fcfbf0; --surface:#fff; --ink:#1a1a18; --ink-mid:#45453d; --ink-lt:#86857a;
+      --line:#e9e8d4; --line-d:#dedcc2; --azul:#2445a8; --green:#25D366;
+      --good:#1f8a4c; --warn:#b26b00; --bad:#c8264a;
+      --rainbow:linear-gradient(90deg,#ff2e9a,#ff7a1a,#ffc21a,#3cc35a,#12bccb,#2e7dff,#7b3ff2,#ff2e9a);
+      --mono:'DM Mono',ui-monospace,monospace; --r:16px;
+      --shadow:0 1px 0 rgba(26,26,24,.03),0 8px 24px rgba(26,26,24,.05);
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'DM Sans',sans-serif;background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased;padding-bottom:60px}
+    button,input,select{font-family:inherit;color:inherit}
+    button{cursor:pointer;border:none;background:none}
+    @keyframes flow{to{background-position:200% center}}
+    .osito{display:inline-block;width:1em;height:1em;vertical-align:middle;background:var(--rainbow);background-size:200% auto;animation:flow 8s linear infinite;-webkit-mask:url(../assets/images/osito.png) center/contain no-repeat;mask:url(../assets/images/osito.png) center/contain no-repeat}
+    .demo{background:var(--ink);color:var(--cream);font-family:var(--mono);font-size:11px;text-align:center;padding:7px 12px}
+    .demo b{color:#fff}
+    .wrap{max-width:1120px;margin:0 auto;padding:22px 16px 0}
+
+    /* selector de variantes */
+    .variantes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+    .variantes button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);text-align:left;min-width:180px}
+    .variantes button b{font-size:13px}
+    .variantes button span{font-family:var(--mono);font-size:10.5px;color:var(--ink-lt)}
+    .variantes button.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+    .variantes button.on span{color:#c9c8b6}
+
+    .hello p{font-family:var(--mono);font-size:12px;color:var(--ink-lt);margin-bottom:6px}
+    .hello h1{font-family:'Playfair Display',serif;font-size:clamp(28px,5vw,40px);font-weight:700;letter-spacing:-.8px;line-height:1.05;margin-bottom:18px}
+    .hello h1 em{font-style:italic;color:var(--azul)}
+
+    .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px}
+    .sub{font-family:var(--mono);font-size:11px;color:var(--ink-lt)}
+
+    /* filtros comunes */
+    .filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px}
+    .seg button{font-family:var(--mono);font-size:12px;padding:7px 12px;border-radius:999px;color:var(--ink-mid)}
+    .seg button.on{background:var(--ink);color:var(--cream)}
+    .fecha{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-family:var(--mono);font-size:12px}
+    .fecha input{border:none;background:none;font-family:var(--mono);font-size:12px;outline:none;width:118px}
+    .sel{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-family:var(--mono);font-size:12px;outline:none}
+    .buscar{flex:1;min-width:180px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px;outline:none}
+    .buscar:focus,.sel:focus{border-color:var(--ink)}
+
+    /* resumen */
+    .resumen{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
+    @media(min-width:760px){.resumen{grid-template-columns:repeat(4,1fr)}}
+    .resumen .card{padding:13px 15px}
+    .resumen .l{font-family:var(--mono);font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--ink-lt)}
+    .resumen .v{font-family:var(--mono);font-size:22px;font-weight:500;letter-spacing:-.6px;margin-top:6px}
+
+    /* etiquetas de tipo (icono + texto, nunca solo color) */
+    .tag{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10.5px;padding:2px 8px;border-radius:999px;white-space:nowrap}
+    .tag.venta{background:#e6f5ec;color:var(--good)}
+    .tag.reverso{background:#fde8ee;color:var(--bad)}
+    .tag.apartado{background:#fff4dc;color:var(--warn)}
+    .tag.entrada{background:#e8eefb;color:var(--azul)}
+    .tag.ajuste{background:#f1f0e1;color:var(--ink-mid)}
+    .th{width:34px;height:34px;border-radius:8px;background:var(--cream);overflow:hidden;flex-shrink:0}
+    .th img{width:100%;height:100%;object-fit:cover;display:block}
+
+    .variante{display:none}
+    .variante.on{display:block}
+
+    /* ═══ A · TABLA ═══ */
+    .tabla-wrap{overflow-x:auto;margin-top:12px}
+    table.log{width:100%;border-collapse:collapse;font-size:12.5px;min-width:760px}
+    table.log th{font-family:var(--mono);font-weight:400;font-size:10.5px;letter-spacing:.4px;text-transform:uppercase;color:var(--ink-lt);text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface);cursor:pointer;white-space:nowrap}
+    table.log th.num,table.log td.num{text-align:right}
+    table.log td{padding:9px 10px;border-bottom:1px solid #f1f0e1;vertical-align:middle}
+    table.log tr:hover td{background:#fbfaf1}
+    table.log td.mono{font-family:var(--mono);font-size:12px;white-space:nowrap}
+    .prod{display:flex;align-items:center;gap:10px;min-width:220px}
+    .prod b{font-weight:600;display:block;max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .stockflow{font-family:var(--mono);font-size:12px;white-space:nowrap;color:var(--ink-mid)}
+    .stockflow b{color:var(--ink);font-weight:500}
+    .pag{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-family:var(--mono);font-size:11.5px;color:var(--ink-lt)}
+    .pag button{border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--surface);font-family:var(--mono);font-size:11.5px}
+    .pag button:disabled{opacity:.4;cursor:default}
+
+    /* ═══ B · LÍNEA DE TIEMPO ═══ */
+    .dia{margin-top:18px}
+    .dia-h{display:flex;align-items:baseline;gap:10px;position:sticky;top:0;background:var(--paper);padding:8px 0;z-index:2}
+    .dia-h h3{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;letter-spacing:-.3px}
+    .dia-h h3 em{font-style:italic;color:var(--azul)}
+    .dia-h::after{content:'';flex:1;height:1px;background:var(--line-d);transform:translateY(-4px)}
+    .dia-h .tot{order:3;font-family:var(--mono);font-size:11px;color:var(--ink-lt);white-space:nowrap}
+    .eventos{position:relative;margin-left:38px;border-left:1.5px dashed var(--line-d);padding-left:0}
+    .ev{position:relative;display:grid;grid-template-columns:66px 34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px 10px 16px;margin:8px 0 8px 14px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+    .ev::before{content:'';position:absolute;left:-21px;top:50%;width:11px;height:11px;border-radius:50%;background:var(--surface);border:2px solid var(--ink);transform:translateY(-50%)}
+    .ev.venta::before{border-color:var(--good)} .ev.reverso::before{border-color:var(--bad)} .ev.apartado::before{border-color:var(--warn)} .ev.entrada::before{border-color:var(--azul)} .ev.ajuste::before{border-color:var(--ink-lt)}
+    .ev .hora{font-family:var(--mono);font-size:12px;color:var(--ink-mid);white-space:nowrap}
+    .ev .txt b{font-size:13px;font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .ev .txt span{font-family:var(--mono);font-size:10.5px;color:var(--ink-lt)}
+    .ev .der{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+    .ev .pz{font-family:var(--mono);font-size:14px;font-weight:500}
+    @media(max-width:560px){.eventos{margin-left:8px}.ev{grid-template-columns:60px minmax(0,1fr) auto}.ev .th{display:none}}
+    .mas{display:block;margin:16px auto 0;border:1px solid var(--line);border-radius:999px;padding:9px 18px;background:var(--surface);font-family:var(--mono);font-size:12px}
+
+    /* ═══ C · CALENDARIO + DETALLE ═══ */
+    .cal-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px;align-items:start}
+    @media(min-width:1000px){.cal-grid{grid-template-columns:380px 1fr}}
+    .cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .cal-head h3{font-family:'Playfair Display',serif;font-size:20px}
+    .cal-head button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:14px}
+    .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+    .cal .dn{font-family:var(--mono);font-size:10px;color:var(--ink-lt);text-align:center;padding-bottom:4px}
+    .cal .d{aspect-ratio:1;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;border:1px solid transparent;position:relative;user-select:none}
+    .cal .d small{font-size:9px;opacity:.85;margin-top:1px}
+    .cal .d.vacio{visibility:hidden}
+    .cal .d.fut{color:#c9c8b6;cursor:default}
+    .cal .d.click{cursor:pointer}
+    .cal .d.click:hover{border-color:var(--ink)}
+    .cal .d.hoy{outline:1.5px solid var(--ink);outline-offset:1px}
+    .cal .d.enrango{box-shadow:inset 0 0 0 2px var(--ink)}
+    .cal .d.ext{box-shadow:inset 0 0 0 2px var(--ink);font-weight:500}
+    .cal-ley{display:flex;align-items:center;gap:6px;margin-top:12px;font-family:var(--mono);font-size:10.5px;color:var(--ink-lt)}
+    .cal-ley i{width:14px;height:14px;border-radius:4px;display:inline-block}
+    .cal-tip{margin-top:10px;font-size:12px;color:var(--ink-mid);line-height:1.5}
+    .rango-txt{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;letter-spacing:-.3px}
+    .rango-txt em{font-style:italic;color:var(--azul)}
+    .lista-c{margin-top:12px;max-height:560px;overflow:auto}
+    .lista-c .row{display:grid;grid-template-columns:86px 34px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid #f1f0e1;font-size:12.5px}
+    .lista-c .row .f{font-family:var(--mono);font-size:11px;color:var(--ink-mid)}
+    .lista-c .row b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+    .lista-c .row .pz{font-family:var(--mono);text-align:right;min-width:40px}
+    @media(max-width:560px){.lista-c .row{grid-template-columns:64px minmax(0,1fr) auto}.lista-c .row .th,.lista-c .row .tag{display:none}}
+    .vacio-msg{font-family:var(--mono);font-size:12px;color:var(--ink-lt);padding:24px 0;text-align:center}
+
+    @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <div class="demo">MAQUETA · productos reales del catálogo, <b>movimientos de ejemplo</b></div>
+  <main class="wrap">
+    <div class="hello">
+      <p>Admin · Panel</p>
+      <h1>Bitácora del <em>POS</em></h1>
+    </div>
+
+    <div class="variantes" id="variantes">
+      <button class="on" data-v="a"><b>A · Tabla</b><span>densa, ordenable, para revisar a detalle</span></button>
+      <button data-v="b"><b>B · Línea de tiempo</b><span>por día, como un diario de movimientos</span></button>
+      <button data-v="c"><b>C · Calendario</b><span>eliges el rango tocando días</span></button>
+    </div>
+
+    <!-- Filtros comunes (A y B) -->
+    <div class="card" id="filtros-ab">
+      <div class="filtros">
+        <div class="seg" id="presets">
+          <button data-p="hoy">Hoy</button><button data-p="7" class="on">7 días</button><button data-p="30">30 días</button><button data-p="mes">Este mes</button>
+        </div>
+        <label class="fecha">De <input type="date" id="f-desde"></label>
+        <label class="fecha">a <input type="date" id="f-hasta"></label>
+      </div>
+      <div class="filtros" style="margin-top:8px">
+        <select class="sel" id="f-tipo">
+          <option value="">Todos los tipos</option><option value="venta">Ventas</option><option value="reverso">Reversos</option>
+          <option value="apartado">Apartados</option><option value="entrada">Entradas</option><option value="ajuste">Ajustes</option>
+        </select>
+        <select class="sel" id="f-quien"><option value="">Todos</option><option>Dulce</option><option>Alejandro</option></select>
+        <input class="buscar" id="f-buscar" placeholder="Buscar producto o motivo…">
+      </div>
+    </div>
+
+    <div class="resumen" id="resumen"></div>
+
+    <!-- A -->
+    <section class="variante on" id="v-a">
+      <div class="card">
+        <div class="tabla-wrap">
+          <table class="log">
+            <thead><tr>
+              <th data-s="creado">Fecha ↓</th><th>Tipo</th><th data-s="nombre">Producto</th><th>Motivo</th>
+              <th class="num" data-s="pz">Piezas</th><th class="num">Stock</th><th>Quién</th>
+            </tr></thead>
+            <tbody id="a-body"></tbody>
+          </table>
+        </div>
+        <div class="pag"><span id="a-info"></span><span><button id="a-prev">← Anterior</button> <button id="a-next">Siguiente →</button></span></div>
+      </div>
+    </section>
+
+    <!-- B -->
+    <section class="variante" id="v-b">
+      <div id="b-dias"></div>
+      <button class="mas" id="b-mas" hidden>Ver más días</button>
+    </section>
+
+    <!-- C -->
+    <section class="variante" id="v-c">
+      <div class="cal-grid">
+        <div class="card">
+          <div class="cal-head"><button id="c-prev">‹</button><h3 id="c-mes"></h3><button id="c-next">›</button></div>
+          <div class="cal" id="c-cal"></div>
+          <div class="cal-ley">menos <i style="background:#eef1fa"></i><i style="background:#c3cdee"></i><i style="background:#8197dc"></i><i style="background:#3f5fc4"></i><i style="background:#22388a"></i> más piezas vendidas</div>
+          <div class="cal-tip">Toca un día para verlo. Toca otro para hacer un rango. Un tercer toque empieza de nuevo.</div>
+        </div>
+        <div class="card">
+          <div class="rango-txt" id="c-rango"></div>
+          <div class="filtros" style="margin-top:10px">
+            <select class="sel" id="c-tipo">
+              <option value="">Todos los tipos</option><option value="venta">Ventas</option><option value="reverso">Reversos</option>
+              <option value="apartado">Apartados</option><option value="entrada">Entradas</option><option value="ajuste">Ajustes</option>
+            </select>
+            <input class="buscar" id="c-buscar" placeholder="Buscar…">
+          </div>
+          <div class="resumen" id="c-resumen" style="margin:12px 0 0"></div>
+          <div class="lista-c" id="c-lista"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const DIA = 86400000;
+    const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+    const MESES_L = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+    const DIAS_L = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+    const TIPOS = {
+      venta:    { ico: '▼', txt: 'Venta' },
+      reverso:  { ico: '↺', txt: 'Reverso' },
+      apartado: { ico: '◷', txt: 'Apartado' },
+      entrada:  { ico: '▲', txt: 'Entrada' },
+      ajuste:   { ico: '✎', txt: 'Ajuste' }
+    };
+    const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const tag = t => `<span class="tag ${t}">${TIPOS[t].ico} ${TIPOS[t].txt}</span>`;
+    const fmtMx = v => '$' + Math.round(v).toLocaleString('en-US');
+    const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const hora = d => d.toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' });
+
+    let PRODS = [], MOVS = [];
+
+    // ── Datos: productos reales (lectura pública) + movimientos de ejemplo ──
+    async function cargar() {
+      try {
+        const sb = supabase.createClient('https://wzixskdrpdqgtvucnsbf.supabase.co', 'sb_publishable_JtOAt4xSg7RxIhmxygFKAQ_0jNYENUE');
+        const { data } = await sb.from('productos').select('id,nombre,precio_mxn,piezas_por_precio,url_github,url_imagen,stock').limit(80);
+        PRODS = (data || []).filter(p => p.nombre);
+      } catch {}
+      if (!PRODS.length) PRODS = Array.from({ length: 20 }, (_, i) => ({ id: i, nombre: 'Producto de ejemplo ' + (i + 1), precio_mxn: 150, piezas_por_precio: 1, stock: 5 }));
+      let s = 11; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+      const ahora = Date.now();
+      for (let i = 0; i < 520; i++) {
+        const p = PRODS[Math.floor(r() * PRODS.length)];
+        const t = new Date(ahora - r() * 75 * DIA);
+        t.setHours(10 + Math.floor(r() * 10), Math.floor(r() * 60));
+        if (t.getTime() > ahora) continue;
+        const k = r();
+        let tipo, motivo, pz = 1 + (r() < .18 ? 1 : 0);
+        if (k < .66) { tipo = 'venta'; motivo = r() < .85 ? 'Venta POS' : 'Entrega agendada'; }
+        else if (k < .76) { tipo = 'apartado'; motivo = 'Apartado'; }
+        else if (k < .80) { tipo = 'reverso'; motivo = r() < .5 ? 'Reverso: la venta no se completó' : 'Apartado cancelado'; }
+        else if (k < .93) { tipo = 'entrada'; motivo = 'Resurtido'; pz = 2 + Math.floor(r() * 6); }
+        else { tipo = 'ajuste'; motivo = 'Ajuste desde la app'; }
+        const antes = 2 + Math.floor(r() * 8);
+        const despues = tipo === 'venta' || tipo === 'apartado' ? Math.max(antes - pz, 0) : tipo === 'ajuste' ? Math.floor(r() * 8) : antes + pz;
+        MOVS.push({ p, tipo, motivo, pz, antes, despues, quien: r() < .7 ? 'Dulce' : 'Alejandro', creado: t });
+      }
+      MOVS.sort((a, b) => b.creado - a.creado);
+      aplicarPreset('7');
+      pintarCal();
+    }
+    const precioU = p => (Number(p.precio_mxn) || 0) / Math.max(Number(p.piezas_por_precio) || 1, 1);
+    const thumb = p => { const u = p.url_github || p.url_imagen; return `<span class="th">${u ? `<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`; };
+
+    // ── Filtros A/B ──
+    const F = { desde: null, hasta: null, tipo: '', quien: '', q: '' };
+    function aplicarPreset(p) {
+      const h = new Date(); h.setHours(0, 0, 0, 0);
+      let d = new Date(h);
+      if (p === '7') d = new Date(h.getTime() - 6 * DIA);
+      if (p === '30') d = new Date(h.getTime() - 29 * DIA);
+      if (p === 'mes') d = new Date(h.getFullYear(), h.getMonth(), 1);
+      document.getElementById('f-desde').value = iso(d);
+      document.getElementById('f-hasta').value = iso(h);
+      document.querySelectorAll('#presets button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+      leerFiltros();
+    }
+    function leerFiltros() {
+      const d = document.getElementById('f-desde').value, h = document.getElementById('f-hasta').value;
+      F.desde = d ? new Date(d + 'T00:00:00') : null;
+      F.hasta = h ? new Date(h + 'T23:59:59') : null;
+      F.tipo = document.getElementById('f-tipo').value;
+      F.quien = document.getElementById('f-quien').value;
+      F.q = document.getElementById('f-buscar').value.trim().toLowerCase();
+      A.pag = 0; B.dias = 7;
+      pintar();
+    }
+    function filtrar(desde, hasta, tipo, quien, q) {
+      return MOVS.filter(m => (!desde || m.creado >= desde) && (!hasta || m.creado <= hasta)
+        && (!tipo || m.tipo === tipo) && (!quien || m.quien === quien)
+        && (!q || m.p.nombre.toLowerCase().includes(q) || m.motivo.toLowerCase().includes(q)));
+    }
+    function resumenHtml(lista) {
+      const vend = lista.filter(m => m.tipo === 'venta').reduce((s, m) => s + m.pz, 0) - lista.filter(m => m.tipo === 'reverso' && m.motivo.startsWith('Reverso')).reduce((s, m) => s + m.pz, 0);
+      const venta = lista.filter(m => m.tipo === 'venta').reduce((s, m) => s + m.pz * precioU(m.p), 0);
+      const apart = lista.filter(m => m.tipo === 'apartado').reduce((s, m) => s + m.pz, 0);
+      const ent = lista.filter(m => m.tipo === 'entrada').reduce((s, m) => s + m.pz, 0);
+      return `<div class="card"><div class="l">Movimientos</div><div class="v">${lista.length}</div></div>
+        <div class="card"><div class="l">Piezas vendidas</div><div class="v">${vend}</div></div>
+        <div class="card"><div class="l">Venta estimada</div><div class="v">${fmtMx(venta)}</div></div>
+        <div class="card"><div class="l">Apartadas · entradas</div><div class="v">${apart} · ${ent}</div></div>`;
+    }
+    function pintar() {
+      const lista = filtrar(F.desde, F.hasta, F.tipo, F.quien, F.q);
+      document.getElementById('resumen').innerHTML = resumenHtml(lista);
+      pintarA(lista); pintarB(lista);
+    }
+
+    // ── A · Tabla ──
+    const A = { pag: 0, porPag: 25, orden: 'creado', dir: -1 };
+    function pintarA(lista) {
+      const ord = [...lista].sort((a, b) => {
+        const va = A.orden === 'nombre' ? a.p.nombre : A.orden === 'pz' ? a.pz : a.creado;
+        const vb = A.orden === 'nombre' ? b.p.nombre : A.orden === 'pz' ? b.pz : b.creado;
+        return (va > vb ? 1 : va < vb ? -1 : 0) * A.dir;
+      });
+      const ini = A.pag * A.porPag, pag = ord.slice(ini, ini + A.porPag);
+      document.getElementById('a-body').innerHTML = pag.map(m => `<tr>
+        <td class="mono">${m.creado.getDate()} ${MESES[m.creado.getMonth()]} · ${hora(m.creado)}</td>
+        <td>${tag(m.tipo)}</td>
+        <td><div class="prod">${thumb(m.p)}<b title="${esc(m.p.nombre)}">${esc(m.p.nombre)}</b></div></td>
+        <td style="color:var(--ink-mid)">${esc(m.motivo)}</td>
+        <td class="num mono">${m.tipo === 'venta' || m.tipo === 'apartado' ? '−' : m.tipo === 'ajuste' ? '=' : '+'}${m.tipo === 'ajuste' ? m.despues : m.pz}</td>
+        <td class="num"><span class="stockflow">${m.antes} → <b>${m.despues}</b></span></td>
+        <td>${m.quien}</td></tr>`).join('') || `<tr><td colspan="7"><div class="vacio-msg">Sin movimientos en este rango.</div></td></tr>`;
+      document.getElementById('a-info').textContent = ord.length ? `${ini + 1}–${Math.min(ini + A.porPag, ord.length)} de ${ord.length}` : '';
+      document.getElementById('a-prev').disabled = A.pag === 0;
+      document.getElementById('a-next').disabled = ini + A.porPag >= ord.length;
+      document.querySelectorAll('table.log th[data-s]').forEach(th => {
+        const base = th.textContent.replace(/ [↑↓]$/, '');
+        th.textContent = base + (th.dataset.s === A.orden ? (A.dir < 0 ? ' ↓' : ' ↑') : '');
+      });
+    }
+    document.querySelectorAll('table.log th[data-s]').forEach(th => th.addEventListener('click', () => {
+      if (A.orden === th.dataset.s) A.dir *= -1; else { A.orden = th.dataset.s; A.dir = th.dataset.s === 'nombre' ? 1 : -1; }
+      pintar();
+    }));
+    document.getElementById('a-prev').onclick = () => { A.pag--; pintar(); };
+    document.getElementById('a-next').onclick = () => { A.pag++; pintar(); };
+
+    // ── B · Línea de tiempo ──
+    const B = { dias: 7 };
+    function pintarB(lista) {
+      const grupos = {};
+      lista.forEach(m => { const k = iso(m.creado); (grupos[k] || (grupos[k] = [])).push(m); });
+      const claves = Object.keys(grupos).sort().reverse();
+      const hoy = iso(new Date()), ayer = iso(new Date(Date.now() - DIA));
+      document.getElementById('b-dias').innerHTML = claves.slice(0, B.dias).map(k => {
+        const ms = grupos[k], f = new Date(k + 'T12:00:00');
+        const vend = ms.filter(m => m.tipo === 'venta').reduce((s, m) => s + m.pz, 0);
+        const venta = ms.filter(m => m.tipo === 'venta').reduce((s, m) => s + m.pz * precioU(m.p), 0);
+        const titulo = k === hoy ? '<em>Hoy</em>' : k === ayer ? '<em>Ayer</em>' : DIAS_L[f.getDay()].replace(/^./, c => c.toUpperCase());
+        return `<div class="dia"><div class="dia-h"><h3>${titulo} <span class="sub">${f.getDate()} ${MESES[f.getMonth()]}</span></h3>
+            <span class="tot">${ms.length} mov · ${vend} pz vendidas · ${fmtMx(venta)}</span></div>
+          <div class="eventos">${ms.sort((a, b) => b.creado - a.creado).map(m => `
+            <div class="ev ${m.tipo}"><span class="hora">${hora(m.creado)}</span>${thumb(m.p)}
+              <div class="txt"><b title="${esc(m.p.nombre)}">${esc(m.p.nombre)}</b><span>${esc(m.motivo)} · ${m.quien} · stock ${m.antes} → ${m.despues}</span></div>
+              <div class="der"><span class="pz">${m.tipo === 'venta' || m.tipo === 'apartado' ? '−' : m.tipo === 'ajuste' ? '=' : '+'}${m.tipo === 'ajuste' ? m.despues : m.pz}</span>${tag(m.tipo)}</div></div>`).join('')}
+          </div></div>`;
+      }).join('') || '<div class="card"><div class="vacio-msg">Sin movimientos en este rango.</div></div>';
+      document.getElementById('b-mas').hidden = claves.length <= B.dias;
+    }
+    document.getElementById('b-mas').onclick = () => { B.dias += 7; pintar(); };
+
+    // ── C · Calendario ──
+    const C = { mes: new Date(new Date().getFullYear(), new Date().getMonth(), 1), ini: null, fin: null };
+    function colorDia(n, max) {
+      if (!n) return '';
+      const pasos = ['#eef1fa', '#c3cdee', '#8197dc', '#3f5fc4', '#22388a'];
+      const i = Math.min(pasos.length - 1, Math.ceil(n / Math.max(max, 1) * pasos.length) - 1);
+      return `background:${pasos[i]};color:${i >= 3 ? '#fff' : 'var(--ink)'}`;
+    }
+    function pintarCal() {
+      const y = C.mes.getFullYear(), mo = C.mes.getMonth();
+      document.getElementById('c-mes').textContent = MESES_L[mo] + ' ' + y;
+      const porDia = {};
+      MOVS.forEach(m => { if (m.tipo === 'venta') { const k = iso(m.creado); porDia[k] = (porDia[k] || 0) + m.pz; } });
+      const max = Math.max(...Object.values(porDia), 1);
+      const primero = new Date(y, mo, 1), nDias = new Date(y, mo + 1, 0).getDate();
+      const offset = (primero.getDay() + 6) % 7; // lunes primero
+      const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+      let h = ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(d => `<div class="dn">${d}</div>`).join('');
+      for (let i = 0; i < offset; i++) h += '<div class="d vacio"></div>';
+      for (let d = 1; d <= nDias; d++) {
+        const f = new Date(y, mo, d), k = iso(f), n = porDia[k] || 0;
+        const fut = f > hoy;
+        const enR = C.ini && f >= C.ini && f <= (C.fin || C.ini);
+        const ext = C.ini && (k === iso(C.ini) || (C.fin && k === iso(C.fin)));
+        h += `<div class="d ${fut ? 'fut' : 'click'} ${k === iso(hoy) ? 'hoy' : ''} ${enR ? 'enrango' : ''} ${ext ? 'ext' : ''}" data-k="${k}" style="${fut ? '' : colorDia(n, max)}" title="${n} pz vendidas">${d}${n ? `<small>${n}</small>` : ''}</div>`;
+      }
+      const cal = document.getElementById('c-cal');
+      cal.innerHTML = h;
+      cal.querySelectorAll('.d.click').forEach(el => el.onclick = () => {
+        const f = new Date(el.dataset.k + 'T00:00:00');
+        if (!C.ini || C.fin) { C.ini = f; C.fin = null; }
+        else if (f < C.ini) { C.fin = C.ini; C.ini = f; }
+        else C.fin = f;
+        pintarCal();
+      });
+      document.getElementById('c-next').disabled = new Date(y, mo + 1, 1) > hoy;
+      pintarDetalleC();
+    }
+    function pintarDetalleC() {
+      if (!C.ini) { const h = new Date(); h.setHours(0, 0, 0, 0); C.ini = h; }
+      const d = C.ini, h = new Date((C.fin || C.ini).getTime() + DIA - 1);
+      const t = f => f.getDate() + ' ' + MESES[f.getMonth()];
+      document.getElementById('c-rango').innerHTML = C.fin && iso(C.fin) !== iso(C.ini) ? `Del ${t(d)} al <em>${t(C.fin)}</em>` : `<em>${DIAS_L[d.getDay()].replace(/^./, c => c.toUpperCase())}</em> ${t(d)}`;
+      const lista = filtrar(d, h, document.getElementById('c-tipo').value, '', document.getElementById('c-buscar').value.trim().toLowerCase());
+      document.getElementById('c-resumen').innerHTML = resumenHtml(lista);
+      const multi = C.fin && iso(C.fin) !== iso(C.ini);
+      document.getElementById('c-lista').innerHTML = lista.map(m => `<div class="row">
+        <span class="f">${multi ? m.creado.getDate() + ' ' + MESES[m.creado.getMonth()] + ' · ' : ''}${hora(m.creado)}</span>${thumb(m.p)}
+        <span><b title="${esc(m.p.nombre)}">${esc(m.p.nombre)}</b><span class="sub">${esc(m.motivo)} · ${m.quien}</span></span>
+        ${tag(m.tipo)}<span class="pz">${m.tipo === 'venta' || m.tipo === 'apartado' ? '−' : m.tipo === 'ajuste' ? '=' : '+'}${m.tipo === 'ajuste' ? m.despues : m.pz}</span></div>`).join('')
+        || '<div class="vacio-msg">Sin movimientos ese día.</div>';
+    }
+    document.getElementById('c-prev').onclick = () => { C.mes = new Date(C.mes.getFullYear(), C.mes.getMonth() - 1, 1); pintarCal(); };
+    document.getElementById('c-next').onclick = () => { C.mes = new Date(C.mes.getFullYear(), C.mes.getMonth() + 1, 1); pintarCal(); };
+    document.getElementById('c-tipo').onchange = pintarDetalleC;
+    document.getElementById('c-buscar').oninput = pintarDetalleC;
+
+    // ── Controles ──
+    document.getElementById('presets').addEventListener('click', e => { const b = e.target.closest('button'); if (b) aplicarPreset(b.dataset.p); });
+    ['f-desde', 'f-hasta'].forEach(id => document.getElementById(id).addEventListener('change', () => {
+      document.querySelectorAll('#presets button').forEach(b => b.classList.remove('on')); leerFiltros();
+    }));
+    ['f-tipo', 'f-quien'].forEach(id => document.getElementById(id).addEventListener('change', leerFiltros));
+    document.getElementById('f-buscar').addEventListener('input', leerFiltros);
+    document.getElementById('variantes').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      document.querySelectorAll('#variantes button').forEach(x => x.classList.toggle('on', x === b));
+      document.querySelectorAll('.variante').forEach(s => s.classList.toggle('on', s.id === 'v-' + b.dataset.v));
+      const c = b.dataset.v === 'c';
+      document.getElementById('filtros-ab').style.display = c ? 'none' : '';
+      document.getElementById('resumen').style.display = c ? 'none' : '';
+    });
+
+    cargar();
+  </script>
+</body>
+</html>
