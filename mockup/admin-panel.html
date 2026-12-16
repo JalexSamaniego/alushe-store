@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maqueta · Panel Admin Alushe</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --cream:#f6f5ca; --paper:#fcfbf0; --surface:#fff; --ink:#1a1a18; --ink-mid:#45453d; --ink-lt:#86857a;
+      --line:#e9e8d4; --line-d:#dedcc2; --green:#25D366;
+      --good:#1f8a4c; --warn:#b26b00; --bad:#c8264a;
+      --rainbow:linear-gradient(90deg,#ff2e9a,#ff7a1a,#ffc21a,#3cc35a,#12bccb,#2e7dff,#7b3ff2,#ff2e9a);
+      --s-dulce:#d0287f; --s-alejandro:#2f6bd8; --azul:#2445a8;
+      --mono:'DM Mono',ui-monospace,monospace;
+      --r:16px; --ease:cubic-bezier(.22,.61,.36,1);
+      --shadow:0 1px 0 rgba(26,26,24,.03), 0 8px 24px rgba(26,26,24,.05);
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'DM Sans',sans-serif;background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased;padding-bottom:90px}
+    button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+    @keyframes flow{to{background-position:200% center}}
+    .holo{color:var(--azul)}
+    .osito{display:inline-block;width:1em;height:1em;vertical-align:middle;background:var(--rainbow);background-size:200% auto;animation:flow 8s linear infinite;
+      -webkit-mask:url(../assets/images/osito.png) center/contain no-repeat;mask:url(../assets/images/osito.png) center/contain no-repeat}
+
+    /* aviso maqueta */
+    .demo{background:var(--ink);color:var(--cream);font-family:var(--mono);font-size:11px;text-align:center;padding:7px 12px;letter-spacing:.3px}
+    .demo b{color:#fff}
+
+    /* ── encabezado ── */
+    .top{position:sticky;top:0;z-index:20;background:rgba(252,251,240,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+    .top-in{max-width:1120px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
+    .brand{display:flex;align-items:center;gap:9px;font-family:'Montserrat';font-weight:800;font-size:14px;letter-spacing:-.2px}
+    .brand .osito{width:30px;height:30px}
+    .brand small{display:block;font-family:var(--mono);font-weight:400;font-size:10px;color:var(--ink-lt);letter-spacing:.4px}
+    .live{margin-left:auto;display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;color:var(--ink-lt)}
+    .live i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(37,211,102,.18)}
+    .avatar{width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--cream);display:grid;place-items:center;font-family:'Montserrat';font-weight:800;font-size:12px}
+
+    .wrap{max-width:1120px;margin:0 auto;padding:22px 16px 0}
+
+    /* ── saludo + periodo ── */
+    .hello{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:22px}
+    .hello p{font-family:var(--mono);font-size:12px;color:var(--ink-lt);margin-bottom:6px}
+    .hello h1{font-family:'Playfair Display',serif;font-size:clamp(28px,5vw,40px);font-weight:700;letter-spacing:-.8px;line-height:1.05}
+    .hello h1 em{font-style:italic}
+    .seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px}
+    .seg button{font-family:var(--mono);font-size:12px;padding:7px 13px;border-radius:999px;color:var(--ink-mid)}
+    .seg button.on{background:var(--ink);color:var(--cream)}
+
+    /* ── encabezados de sección editoriales ── */
+    .sec{margin:30px 0 14px;display:flex;align-items:baseline;gap:10px}
+    .sec .n{font-family:var(--mono);font-size:12px;font-weight:500}
+    .sec h2{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink)}
+    .sec::after{content:'';flex:1;height:1px;background:var(--line-d);transform:translateY(-3px)}
+    .sec .note{order:3;font-family:var(--mono);font-size:10.5px;color:var(--ink-lt);white-space:nowrap}
+
+    /* ── tarjetas ── */
+    .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+    .card h3{font-size:13px;font-weight:700;margin-bottom:2px}
+    .card .sub{font-family:var(--mono);font-size:11px;color:var(--ink-lt)}
+
+    /* ── KPIs ── */
+    .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    @media(min-width:760px){.kpis{grid-template-columns:repeat(4,1fr)}}
+    .kpi{position:relative;overflow:hidden;padding:16px 16px 14px}
+    .kpi.lead::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--rainbow);background-size:200% auto;animation:flow 8s linear infinite}
+    .kpi .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--ink-lt)}
+    .kpi .val{font-family:var(--mono);font-weight:500;font-size:clamp(22px,4.2vw,30px);letter-spacing:-1px;margin:8px 0 6px;line-height:1}
+    .kpi .val small{font-size:.5em;color:var(--ink-lt);letter-spacing:0;margin-left:2px}
+    .delta{display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:11px;font-weight:500;padding:2px 7px;border-radius:999px}
+    .delta.up{background:rgba(31,138,76,.09);color:var(--good)}
+    .delta.down{background:rgba(200,38,74,.08);color:var(--bad)}
+    .kpi .foot{font-size:11px;color:var(--ink-lt);margin-top:8px;line-height:1.35}
+    .est{display:inline-block;font-family:var(--mono);font-size:9.5px;color:var(--ink-lt);border:1px dashed var(--line-d);border-radius:5px;padding:1px 5px;margin-left:4px;vertical-align:1px}
+
+    /* ── layout 2 columnas en escritorio ── */
+    .grid2{display:grid;grid-template-columns:1fr;gap:12px;align-items:start}
+    @media(min-width:1024px){.grid2{grid-template-columns:1.6fr 1fr}}
+    .stack{display:grid;gap:12px}
+
+    /* ── gráfica ── */
+    .chart-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+    .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--ink-mid)}
+    .legend span{display:inline-flex;align-items:center;gap:6px}
+    .legend i{width:10px;height:10px;border-radius:3px}
+    .chart-box{position:relative}
+    .chart-box svg{display:block;width:100%;height:220px;overflow:visible}
+    .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--cream);font-size:12px;border-radius:10px;padding:9px 11px;min-width:150px;box-shadow:0 10px 24px rgba(0,0,0,.2);opacity:0;transform:translate(-50%,-110%);transition:opacity .12s;z-index:5}
+    .tip b{display:block;font-family:var(--mono);font-weight:500;font-size:11px;color:#c9c8b6;margin-bottom:5px}
+    .tip div{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:12px;margin-top:2px}
+    .tip div i{width:8px;height:8px;border-radius:2px}
+    .tip div span{margin-left:auto}
+    .tbl-toggle{font-family:var(--mono);font-size:11px;color:var(--ink-lt);text-decoration:underline;margin-top:10px}
+
+    /* ── rankings ── */
+    .rank{list-style:none;margin-top:12px}
+    .rank li{display:grid;grid-template-columns:22px 38px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+    .rank li:last-child{border-bottom:none}
+    .rank .pos{font-family:var(--mono);font-size:11px;color:var(--ink-lt)}
+    .rank .th{width:38px;height:38px;border-radius:9px;background:var(--cream);overflow:hidden}
+    .rank .th img{width:100%;height:100%;object-fit:cover}
+    .rank .nm{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .rank .nm small{display:block;font-weight:400;font-family:var(--mono);font-size:10.5px;color:var(--ink-lt);margin-top:2px}
+    .rank .num{font-family:var(--mono);font-size:13px;text-align:right}
+    .rank .num small{display:block;font-size:10.5px;color:var(--ink-lt)}
+
+    .bars{margin-top:12px;display:grid;gap:10px}
+    .bar-row{display:grid;grid-template-columns:86px 1fr 70px;gap:10px;align-items:center;font-size:12.5px}
+    .bar-row .t{height:10px;background:#f3f2e2;border-radius:4px;overflow:hidden}
+    .bar-row .t span{display:block;height:100%;border-radius:0 4px 4px 0}
+    .bar-row .v{font-family:var(--mono);text-align:right;font-size:12px}
+
+    /* ── salud del inventario ── */
+    .health{display:grid;grid-template-columns:1fr;gap:12px}
+    @media(min-width:760px){.health{grid-template-columns:repeat(2,1fr)}}
+    @media(min-width:1024px){.health{grid-template-columns:repeat(4,1fr)}}
+    .hc{display:flex;flex-direction:column}
+    .hc .ico{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:15px;margin-bottom:10px}
+    .hc .big{font-family:var(--mono);font-size:24px;font-weight:500;letter-spacing:-.8px;margin:4px 0 2px}
+    .hc ul{list-style:none;margin-top:10px;border-top:1px dashed var(--line-d);padding-top:8px;flex:1}
+    .hc li{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:4px 0;color:var(--ink-mid)}
+    .hc li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .hc li span:last-child{font-family:var(--mono);color:var(--ink);white-space:nowrap}
+    .hc .go{margin-top:10px;font-size:12px;font-weight:700;text-align:left;color:var(--ink)}
+    .pill{display:inline-flex;align-self:flex-start;align-items:center;gap:5px;font-family:var(--mono);font-size:10.5px;padding:2px 8px;border-radius:999px}
+    .pill.warn{background:#fff4dc;color:var(--warn)}
+    .pill.bad{background:#fde8ee;color:var(--bad)}
+    .pill.ok{background:#e6f5ec;color:var(--good)}
+    .pill.info{background:#f1f0e1;color:var(--ink-mid)}
+
+    /* inventario barra potencial */
+    .potential{margin-top:12px}
+    .potential .row{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;margin-bottom:6px}
+    .potential .t{height:12px;border-radius:4px;background:#f3f2e2;overflow:hidden;display:flex}
+    .potential .t span:first-child{background:var(--ink)}
+    .potential .t span:last-child{background:var(--rainbow);background-size:200% auto;animation:flow 8s linear infinite;margin-left:2px}
+    .potential .leg{display:flex;gap:14px;margin-top:8px;font-size:11.5px;color:var(--ink-mid)}
+    .potential .leg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+
+    /* ── rifa ── */
+    .rifa{background:linear-gradient(160deg,#103227,#091f18);color:#faf6e8;border:none}
+    .rifa h3{color:#fce49c}
+    .rifa .sub{color:rgba(250,246,232,.6)}
+    .rifa .row{display:flex;align-items:baseline;justify-content:space-between;margin-top:14px;font-family:var(--mono)}
+    .rifa .row b{font-size:28px;font-weight:500;color:#fce49c}
+    .rifa .t{height:8px;border-radius:4px;background:rgba(255,255,255,.1);margin-top:10px;overflow:hidden}
+    .rifa .t span{display:block;height:100%;background:linear-gradient(90deg,#c48c1e,#f0c451)}
+    .rifa a{display:inline-block;margin-top:14px;font-size:12px;font-weight:700;color:#fce49c;text-decoration:none}
+
+    /* ── ticket estado de cuenta ── */
+    .ticket{background:var(--surface);border:1px solid var(--line);border-radius:16px 16px 0 0;padding:20px 20px 0;font-family:var(--mono);position:relative;box-shadow:var(--shadow)}
+    .ticket::after{content:'';position:absolute;left:0;right:0;bottom:-9px;height:9px;background:var(--surface);
+      -webkit-mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) 50%/18px 100% repeat-x;mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) 50%/18px 100% repeat-x}
+    .tk-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:500;letter-spacing:1px;text-transform:uppercase}
+    .tk-head .osito{width:22px;height:22px}
+    .tk-sub{font-size:11px;color:var(--ink-lt);padding:4px 0 12px;border-bottom:1px dashed var(--line-d)}
+    .tk-row{display:flex;gap:8px;align-items:baseline;padding:9px 0;font-size:12.5px;border-bottom:1px dashed #efeedd}
+    .tk-row .k{color:var(--ink-mid)}
+    .tk-row .dots{flex:1;border-bottom:1px dotted var(--line-d);transform:translateY(-3px)}
+    .tk-row .v{white-space:nowrap}
+    .tk-foot{display:flex;justify-content:space-between;font-size:13px;font-weight:500;letter-spacing:.6px;text-transform:uppercase;padding:14px 0 18px}
+    .tk-empty{text-align:center;padding:22px 4px 26px;font-size:12px;color:var(--ink-lt);line-height:1.6}
+    .tk-empty .osito{width:42px;height:42px;margin-bottom:8px;animation:flow 8s linear infinite, beat 1.8s ease-in-out infinite}
+    @keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+    .tk-switch{display:flex;gap:6px;margin:10px 0 0;font-family:var(--mono);font-size:11px}
+    .tk-switch button{padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink-mid)}
+    .tk-switch button.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+
+    /* ── accesos ── */
+    .quick{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    @media(min-width:760px){.quick{grid-template-columns:repeat(4,1fr)}}
+    .q{display:flex;align-items:center;gap:10px;padding:13px 14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;font-size:13px;font-weight:600;text-align:left;transition:border-color .2s,transform .2s var(--ease)}
+    .q:hover{border-color:var(--ink);transform:translateY(-2px)}
+    .q span:first-child{width:30px;height:30px;border-radius:9px;background:var(--cream);display:grid;place-items:center;font-size:15px;flex-shrink:0}
+    .q.primary{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+    .q.primary span:first-child{background:rgba(246,245,202,.14)}
+
+    /* ── nav inferior ── */
+    .bnav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+    .bnav-in{max-width:620px;margin:0 auto;display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+    .bnav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:var(--ink-lt);padding:4px 10px}
+    .bnav button .i{font-size:19px;line-height:1}
+    .bnav button.on{color:var(--ink)}
+    .bnav button.on::after{content:'';width:18px;height:2px;border-radius:2px;background:var(--rainbow);background-size:200% auto;animation:flow 8s linear infinite}
+    .bnav .plus .i{width:42px;height:42px;margin-top:-20px;border-radius:50%;background:var(--ink);color:var(--cream);display:grid;place-items:center;font-size:22px;box-shadow:0 8px 20px rgba(26,26,24,.25)}
+
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <div class="demo">MAQUETA · <b>datos de ejemplo</b>, no son las cifras reales de Alushe</div>
+
+  <!-- hidden gradient shared for SVG strokes -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <linearGradient id="holoGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff2e9a"/><stop offset=".18" stop-color="#ff7a1a"/><stop offset=".38" stop-color="#ffc21a"/>
+      <stop offset=".55" stop-color="#3cc35a"/><stop offset=".72" stop-color="#12bccb"/><stop offset=".88" stop-color="#2e7dff"/><stop offset="1" stop-color="#7b3ff2"/>
+    </linearGradient></defs></svg>
+
+  <header class="top">
+    <div class="top-in">
+      <div class="brand"><span class="osito"></span><div>Alushe Store<small>PANEL · ADMIN</small></div></div>
+      <div class="live"><i></i><span>en vivo · hace 1 min</span></div>
+      <div class="avatar">JA</div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="hello">
+      <div>
+        <p>Buenas noches, Jalex 👋</p>
+        <h1>Salud del <em class="holo">negocio</em></h1>
+      </div>
+      <div class="seg" id="seg">
+        <button data-d="7">7 días</button><button data-d="30" class="on">30 días</button><button data-d="90">90 días</button>
+      </div>
+    </div>
+
+    <!-- 01 VENTAS -->
+    <div class="sec"><span class="n holo">01</span><h2>Ventas</h2><span class="note">lo que surten Dulce y Alejandro</span></div>
+    <div class="kpis">
+      <div class="card kpi lead">
+        <div class="lbl">Piezas vendidas</div>
+        <div class="val" id="k-pz">0</div>
+        <span class="delta up">▲ 18%</span>
+        <div class="foot">vs. 30 días anteriores (89 pz)</div>
+      </div>
+      <div class="card kpi">
+        <div class="lbl">Venta <span class="est">estimada</span></div>
+        <div class="val">$14,870</div>
+        <span class="delta up">▲ 12%</span>
+        <div class="foot">a precio de lista · el cobro real llega con los cortes</div>
+      </div>
+      <div class="card kpi">
+        <div class="lbl">Utilidad <span class="est">estimada</span></div>
+        <div class="val">$9,410</div>
+        <span class="delta down">▼ 4%</span>
+        <div class="foot">margen 172% sobre costo · 3 productos sin costo fuera</div>
+      </div>
+      <div class="card kpi">
+        <div class="lbl">Inventario a costo</div>
+        <div class="val">$12,041</div>
+        <span class="delta up">▲ 6%</span>
+        <div class="foot">588 piezas · vale $40,580 a precio</div>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:12px">
+      <div class="card">
+        <div class="chart-head">
+          <div><h3>Piezas vendidas por día</h3><div class="sub">últimos 30 días · quién surtió</div></div>
+          <div class="legend">
+            <span><i style="background:var(--s-dulce)"></i>Dulce</span>
+            <span><i style="background:var(--s-alejandro)"></i>Alejandro</span>          </div>
+        </div>
+        <div class="chart-box" id="chart-box">
+          <svg id="chart" role="img" aria-label="Piezas vendidas por día en los últimos 30 días, apiladas por vendedor"></svg>
+          <div class="tip" id="tip"></div>
+        </div>
+        <button class="tbl-toggle" type="button">Ver como tabla</button>
+      </div>
+
+      <div class="stack">
+        <div class="card">
+          <h3>Lo más vendido</h3><div class="sub">piezas · venta estimada</div>
+          <ul class="rank" id="rank"></ul>
+        </div>
+        <div class="card">
+          <h3>Por vendedor</h3><div class="sub">piezas en el periodo</div>
+          <div class="bars">
+            <div class="bar-row"><span>Dulce</span><div class="t"><span style="width:100%;background:var(--s-dulce)"></span></div><span class="v">62 pz</span></div>
+            <div class="bar-row"><span>Alejandro</span><div class="t"><span style="width:69%;background:var(--s-alejandro)"></span></div><span class="v">43 pz</span></div>          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 02 INVENTARIO -->
+    <div class="sec"><span class="n holo">02</span><h2>Salud del inventario</h2><span class="note">224 productos</span></div>
+    <div class="card" style="margin-bottom:12px">
+      <h3>¿Cuánto vale lo que tienes?</h3><div class="sub">lo invertido vs. lo que ganarías si vendes todo a precio de lista</div>
+      <div class="potential">
+        <div class="row"><span>Invertido $12,041</span><span>Utilidad potencial <b>$28,539</b></span></div>
+        <div class="t"><span style="width:29.7%"></span><span style="flex:1"></span></div>
+        <div class="leg"><span><i style="background:var(--ink)"></i>Costo</span><span><i style="background:var(--rainbow)"></i>Ganancia por realizar</span></div>
+      </div>
+    </div>
+    <div class="health">
+      <div class="card hc">
+        <div class="ico" style="background:#fde8ee">🧊</div>
+        <h3>Capital atorado</h3><div class="sub">con stock y sin venderse en 60 días</div>
+        <div class="big">$3,284</div><span class="pill bad">41 productos · 27% del inventario</span>
+        <ul><li><span>Faja reductora quema grasa</span><span>$420</span></li><li><span>Chaleco de trabajo L/XL</span><span>$310</span></li><li><span>Cámara de vigilancia 360</span><span>$290</span></li></ul>
+        <button class="go">Ver los 41 →</button>
+      </div>
+      <div class="card hc">
+        <div class="ico" style="background:#fff4dc">⏳</div>
+        <h3>Por agotarse</h3><div class="sub">se acaban en menos de 14 días al ritmo actual</div>
+        <div class="big">7</div><span class="pill warn">productos</span>
+        <ul><li><span>Audífonos inalámbricos de corazón</span><span>~4 días</span></li><li><span>Bocina Bluetooth karaoke</span><span>~6 días</span></li><li><span>Correas Apple Watch 4×70</span><span>~9 días</span></li></ul>
+        <button class="go">Ver los 7 →</button>
+      </div>
+      <div class="card hc">
+        <div class="ico" style="background:#e6f5ec">🔁</div>
+        <h3>Resurtir</h3><div class="sub">se vendieron este periodo y quedan 0–1</div>
+        <div class="big">5</div><span class="pill ok">con demanda comprobada</span>
+        <ul><li><span>Mochilas de mujer de piel</span><span>0 pz</span></li><li><span>Hub tipo C 4 puertos</span><span>1 pz</span></li><li><span>Kit de 5 labiales</span><span>1 pz</span></li></ul>
+        <button class="go">Ver los 5 →</button>
+      </div>
+      <div class="card hc">
+        <div class="ico" style="background:#f1f0e1">🧾</div>
+        <h3>Datos incompletos</h3><div class="sub">afectan las cuentas del panel</div>
+        <div class="big">16</div><span class="pill info">por capturar</span>
+        <ul><li><span>Sin costo</span><span>11</span></li><li><span>Costo de $1</span><span>5</span></li><li><span>Sin foto</span><span>0</span></li></ul>
+        <button class="go">Completar →</button>
+      </div>
+    </div>
+
+    <!-- 03 RIFA + 04 ESTADO DE CUENTA -->
+    <div class="grid2">
+      <div>
+        <div class="sec"><span class="n holo">03</span><h2>Estado de cuenta</h2><span class="note">cortes de la app</span></div>
+        <div class="tk-switch" id="tk-switch"><button class="on" data-v="vacio">Hoy (sin cortes)</button><button data-v="datos">Cuando lleguen</button></div>
+        <div style="margin-top:10px">
+          <div class="ticket" id="ticket"></div>
+        </div>
+      </div>
+      <div>
+        <div class="sec"><span class="n holo">04</span><h2>Dinámicas</h2></div>
+        <div class="card rifa">
+          <h3>🎄 Rifa Navideña</h3><div class="sub">registros abiertos · sorteo 27 dic, 8:00 PM</div>
+          <div class="row"><b>24<span style="font-size:14px;color:rgba(250,246,232,.6)"> / 40</span></b><span style="font-size:12px">12 días</span></div>
+          <div class="t"><span style="width:60%"></span></div>
+          <a href="#">Administrar rifa →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACCESOS -->
+    <div class="sec"><span class="n holo">05</span><h2>Accesos</h2></div>
+    <div class="quick">
+      <button class="q primary"><span>＋</span>Nuevo producto</button>
+      <button class="q"><span>📦</span>Inventario y stock</button>
+      <button class="q"><span>📋</span>Gestionar productos</button>
+      <button class="q"><span>🖼</span>Banners</button>
+      <button class="q"><span>🎡</span>Dinámicas</button>
+      <button class="q"><span>📍</span>Puntos de entrega</button>
+    </div>
+  </main>
+
+  <nav class="bnav"><div class="bnav-in">
+    <button class="on"><span class="i">◎</span>Panel</button>
+    <button><span class="i">▤</span>Productos</button>
+    <button class="plus"><span class="i">＋</span></button>
+    <button><span class="i">▦</span>Inventario</button>
+    <button><span class="i">⋯</span>Más</button>
+  </div></nav>
+
+  <script>
+    // ── Datos de ejemplo (deterministas) ──
+    let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    const hoy = new Date(2026, 11, 15);
+    const dias = Array.from({length: 30}, (_, i) => {
+      const d = new Date(hoy); d.setDate(hoy.getDate() - 29 + i);
+      const finde = d.getDay() === 0 || d.getDay() === 6;
+      const k = finde ? 1.8 : 1;
+      return { d, dulce: Math.round(rnd() * 3 * k), alejandro: Math.round(rnd() * 2.2 * k) };
+    });
+    const SERIES = [
+      { key: 'dulce', name: 'Dulce', color: 'var(--s-dulce)' },
+      { key: 'alejandro', name: 'Alejandro', color: 'var(--s-alejandro)' }
+    ];
+    const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+
+    // ── Gráfica de barras apiladas (SVG en línea) ──
+    function dibujar() {
+      const svg = document.getElementById('chart');
+      const W = svg.clientWidth || 600, H = 220, pl = 26, pr = 6, pt = 8, pb = 26;
+      const total = dias.map(x => x.dulce + x.alejandro);
+      const max = Math.max(4, Math.ceil(Math.max(...total) / 2) * 2);
+      const iw = W - pl - pr, ih = H - pt - pb, slot = iw / dias.length, bw = Math.max(4, slot - 4);
+      const y = v => pt + ih - (v / max) * ih;
+      let g = '';
+      for (let t = 0; t <= max; t += max / 2) {
+        g += `<line x1="${pl}" x2="${W - pr}" y1="${y(t)}" y2="${y(t)}" stroke="#ecebd9" stroke-width="1"/>`;
+        g += `<text x="${pl - 7}" y="${y(t) + 3.5}" text-anchor="end" font-family="DM Mono" font-size="10" fill="#86857a">${t}</text>`;
+      }
+      dias.forEach((x, i) => {
+        const cx = pl + i * slot + (slot - bw) / 2;
+        let acc = 0; const segs = SERIES.filter(s => x[s.key] > 0);
+        segs.forEach((s, j) => {
+          const v = x[s.key], y0 = y(acc), y1 = y(acc + v); acc += v;
+          const top = j === segs.length - 1;
+          const h = Math.max(0, y0 - y1 - (j > 0 ? 2 : 0));
+          const yy = y1;
+          g += top
+            ? `<path d="M${cx},${yy + h} V${yy + Math.min(4, h)} Q${cx},${yy} ${cx + Math.min(4, bw / 2)},${yy} H${cx + bw - Math.min(4, bw / 2)} Q${cx + bw},${yy} ${cx + bw},${yy + Math.min(4, h)} V${yy + h} Z" fill="${s.color}"/>`
+            : `<rect x="${cx}" y="${yy}" width="${bw}" height="${h}" fill="${s.color}"/>`;
+        });
+        if (i % 7 === 1 || i === dias.length - 1) {
+          g += `<text x="${cx + bw / 2}" y="${H - 8}" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#86857a">${x.d.getDate()} ${MESES[x.d.getMonth()]}</text>`;
+        }
+        g += `<rect class="hit" data-i="${i}" x="${pl + i * slot}" y="${pt}" width="${slot}" height="${ih}" fill="transparent"/>`;
+      });
+      // marca de hoy con el degradado holográfico
+      const hx = pl + (dias.length - 1) * slot + slot / 2;
+      g += `<line x1="${hx - slot / 2}" x2="${hx + slot / 2}" y1="${pt + ih + 3}" y2="${pt + ih + 3}" stroke="url(#holoGrad)" stroke-width="3" stroke-linecap="round"/>`;
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      svg.innerHTML = g;
+
+      const tip = document.getElementById('tip'), box = document.getElementById('chart-box');
+      svg.querySelectorAll('.hit').forEach(r => {
+        r.addEventListener('pointerenter', () => {
+          const x = dias[r.dataset.i];
+          const tot = x.dulce + x.alejandro;
+          tip.innerHTML = `<b>${x.d.getDate()} ${MESES[x.d.getMonth()]} · ${tot} pz</b>` +
+            SERIES.map(s => `<div><i style="background:${s.color}"></i>${s.name}<span>${x[s.key]}</span></div>`).join('');
+          const bb = r.getBoundingClientRect(), cb = box.getBoundingClientRect();
+          tip.style.left = Math.min(cb.width - 80, Math.max(80, bb.left - cb.left + bb.width / 2)) + 'px';
+          tip.style.top = (y(tot) * (svg.getBoundingClientRect().height / H)) + 'px';
+          tip.style.opacity = 1;
+          r.setAttribute('fill', 'rgba(26,26,24,.04)');
+        });
+        r.addEventListener('pointerleave', () => { tip.style.opacity = 0; r.setAttribute('fill', 'transparent'); });
+      });
+    }
+    dibujar(); addEventListener('resize', dibujar);
+
+    // ── Ranking ──
+    const topProductos = [
+      ['Audífonos inalámbricos de corazón', 'Electrónica', 14, 1330, 'aud_fonos_inal_mbricos_negros.jpg'],
+      ['Bocina Bluetooth karaoke', 'Electrónica', 9, 2250, 'cargador_de_carro_entrada_usb_y_tipo_c.jpg'],
+      ['Correas Apple Watch 4×70', 'Ropa y accesorios', 8, 560, 'correas_para_apple_watch_y_smartwatch_4x_70.jpg'],
+      ['Mochilas de mujer de piel', 'Bolsas y carteras', 6, 1500, 'bolsa_de_mano_lila.jpg'],
+      ['Kit de 5 labiales', 'Belleza', 6, 480, 'kit_de_5_labiales.jpg']
+    ];
+    document.getElementById('rank').innerHTML = topProductos.map((p, i) => `
+      <li><span class="pos">0${i + 1}</span><span class="th"><img src="../assets/images/catalogo/${p[4]}" alt="" loading="lazy" onerror="this.remove()"></span>
+      <span class="nm">${p[0]}<small>${p[1]}</small></span><span class="num">${p[2]} pz<small>$${p[3].toLocaleString('en-US')}</small></span></li>`).join('');
+
+    // ── Contador del KPI principal ──
+    (function () {
+      const el = document.getElementById('k-pz'), fin = 105, t0 = performance.now();
+      (function paso(t) { const k = Math.min((t - t0) / 700, 1); el.textContent = Math.round(fin * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(paso); })(t0);
+    })();
+
+    // ── Ticket estado de cuenta: vacío vs con cortes ──
+    const TK = {
+      vacio: `<div class="tk-head"><span>Alushe Store</span><span class="osito"></span><span>Estado de cuenta</span></div>
+        <div class="tk-sub">Diciembre 2026 · X7 + M7</div>
+        <div class="tk-empty"><span class="osito"></span><br>Esperando cortes de la app.<br>Al cerrar una base en el teléfono, su corte aparece aquí con el dinero real.</div>`,
+      datos: `<div class="tk-head"><span>Alushe Store</span><span class="osito"></span><span>Estado de cuenta</span></div>
+        <div class="tk-sub">Noviembre 2026 · 3 cortes · X7 + M7</div>
+        <div class="tk-row"><span class="k">Venta real</span><span class="dots"></span><span class="v">$18,420</span></div>
+        <div class="tk-row"><span class="k">Costo vendido</span><span class="dots"></span><span class="v">−$6,310</span></div>
+        <div class="tk-row"><span class="k">Utilidad</span><span class="dots"></span><span class="v">$12,110 <span class="delta up">▲ 9%</span></span></div>
+        <div class="tk-row"><span class="k">Margen s/ costo</span><span class="dots"></span><span class="v">192%</span></div>
+        <div class="tk-row"><span class="k">Ventas · ticket prom.</span><span class="dots"></span><span class="v">131 · $141</span></div>
+        <div class="tk-row"><span class="k">Dulce</span><span class="dots"></span><span class="v">$10,900</span></div>
+        <div class="tk-row"><span class="k">Alejandro</span><span class="dots"></span><span class="v">$7,520</span></div>
+        <div class="tk-foot"><span>Total del mes</span><span>$18,420</span></div>`
+    };
+    const tkEl = document.getElementById('ticket');
+    function verTicket(v) {
+      tkEl.innerHTML = TK[v];
+      document.querySelectorAll('#tk-switch button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+    }
+    document.getElementById('tk-switch').addEventListener('click', e => { const b = e.target.closest('button'); if (b) verTicket(b.dataset.v); });
+    verTicket('vacio');
+
+    document.getElementById('seg').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      document.querySelectorAll('#seg button').forEach(x => x.classList.toggle('on', x === b));
+    });
+  </script>
+</body>
+</html>
