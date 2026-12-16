@@ -1356,6 +1356,39 @@
     .dsh .q.primary { background: var(--ink); color: var(--cream); border-color: var(--ink); }
     .dsh .q.primary span:first-child { background: rgba(246,245,202,.14); }
 
+    /* Ticket con datos */
+    .dsh .tk-row { display: flex; gap: 8px; align-items: baseline; padding: 8px 0; font-size: 12.5px; border-bottom: 1px dashed #efeedd; }
+    .dsh .tk-row .k { color: var(--ink-mid); }
+    .dsh .tk-row .dots { flex: 1; border-bottom: 1px dotted var(--line-d); transform: translateY(-3px); min-width: 10px; }
+    .dsh .tk-row .v { white-space: nowrap; }
+    .dsh .tk-row .v .delta { margin-left: 4px; }
+    .dsh .tk-row.sub2 .k { padding-left: 12px; color: var(--ink-lt); }
+    .dsh .tk-foot { display: flex; justify-content: space-between; font-size: 13px; font-weight: 500; letter-spacing: .6px; text-transform: uppercase; padding: 14px 0 18px; }
+    .dsh .tk-meses { display: grid; grid-template-columns: 1fr; gap: 22px; }
+    @media (min-width: 760px) { .dsh .tk-meses { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1100px) { .dsh .tk-meses { grid-template-columns: repeat(3, 1fr); } }
+
+    /* Importador */
+    .dsh .imp-fila { margin-top: 14px; }
+    .dsh .imp-lbl { display: flex; align-items: center; gap: 10px; font-size: 12.5px; font-weight: 600; }
+    .dsh .imp-lbl select { flex: 0 0 auto; max-width: 160px; }
+    .dsh .imp-drop { margin-top: 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 26px 16px; border: 1.5px dashed var(--line-d); border-radius: 14px; background: var(--paper); cursor: pointer; text-align: center; font-size: 13px; transition: border-color .2s, background .2s; }
+    .dsh .imp-drop span:last-child { font-family: var(--mono); font-size: 11px; color: var(--ink-lt); }
+    .dsh .imp-drop .osito { width: 34px; height: 34px; margin-bottom: 4px; }
+    .dsh .imp-drop.over { border-color: var(--ink); background: #f6f5e4; }
+    .dsh .imp-tabla { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 14px; }
+    .dsh .imp-tabla th { font-family: var(--mono); font-weight: 400; font-size: 10.5px; color: var(--ink-lt); text-align: right; padding: 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    .dsh .imp-tabla td { padding: 8px 6px; border-bottom: 1px solid #f1f0e1; text-align: right; font-family: var(--mono); white-space: nowrap; }
+    .dsh .imp-tabla th:first-child, .dsh .imp-tabla td:first-child { text-align: left; font-family: 'DM Sans', sans-serif; white-space: normal; }
+    .dsh .imp-tabla td:first-child small { display: block; font-family: var(--mono); font-size: 10.5px; color: var(--ink-lt); }
+    .dsh .imp-scroll { overflow-x: auto; }
+    .dsh .imp-acciones { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+    .dsh .btn-ink { background: var(--ink); color: var(--cream); border-radius: 12px; padding: 12px 18px; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 13px; }
+    .dsh .btn-ink:disabled { opacity: .45; cursor: not-allowed; }
+    .dsh .imp-msg { font-family: var(--mono); font-size: 11.5px; color: var(--ink-mid); }
+    .dsh .ec-borrar { background: none; color: var(--ink-lt); font-size: 14px; padding: 2px 6px; border-radius: 6px; }
+    .dsh .ec-borrar:hover { background: #fde8ee; color: var(--bad); }
+
     .dsh .skel { display: inline-block; height: 1em; width: 70%; border-radius: 6px; background: linear-gradient(90deg,#efeedd 25%,#f7f6ea 50%,#efeedd 75%); background-size: 200% 100%; animation: skel 1.3s infinite; }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1518,8 +1551,9 @@
             <div class="ticket">
               <div class="tk-head"><span>Alushe Store</span><span class="osito"></span><span>Estado de cuenta</span></div>
               <div class="tk-sub" id="dsh-tk-sub">X7 + M7</div>
-              <div class="tk-empty"><span class="osito"></span><br>Esperando cortes de la app.<br>Al cerrar una base en el teléfono, su corte aparecerá aquí con el dinero real.</div>
+              <div id="dsh-tk-body"><div class="tk-empty"><span class="osito"></span><br>Esperando cortes.<br>Importa los respaldos de Drive o espera a que la app los suba.</div></div>
             </div>
+            <button type="button" class="tbl-toggle" style="margin-top:14px" onclick="irACortes()">Ver estado de cuenta e importar respaldos →</button>
           </div>
           <div>
             <div class="sec"><span class="n holo">04</span><h2>Dinámicas</h2></div>
@@ -1532,6 +1566,7 @@
         <div class="dash-pendientes" id="dash-pendientes"></div>
         <div class="quick">
           <button type="button" class="q primary" onclick="irANuevo()"><span>＋</span>Nuevo producto</button>
+          <button type="button" class="q" onclick="irACortes()"><span>🧾</span>Estado de cuenta</button>
           <button type="button" class="q" onclick="irAInventario()"><span>📦</span>Inventario y stock</button>
           <button type="button" class="q" onclick="irAGestionar()"><span>📋</span>Gestionar productos</button>
           <button type="button" class="q" onclick="irA('banners')"><span>🖼</span>Banners</button>
@@ -1897,6 +1932,49 @@
         </div>
 
         <div id="inv-lista"><div class="cargando-lista">⏳ Cargando...</div></div>
+      </section>
+
+      <!-- ───── ESTADO DE CUENTA (cortes) ───── -->
+      <section class="vista" id="vista-cortes">
+       <div class="dsh">
+        <button type="button" class="tbl-toggle" onclick="irA('dashboard')" style="margin:0 0 14px;text-decoration:none">← Volver al panel</button>
+        <div class="hello">
+          <div>
+            <p>Cortes de X7 + M7</p>
+            <h1>Estado de <em class="holo">cuenta</em></h1>
+          </div>
+        </div>
+
+        <div class="sec"><span class="n holo">01</span><h2>Por mes</h2><span class="note">dinero real de las bases</span></div>
+        <div id="ec-meses"></div>
+
+        <div class="sec"><span class="n holo">02</span><h2>Importar respaldos de Drive</h2></div>
+        <div class="card">
+          <h3>Sube los cortes pasados desde los respaldos</h3>
+          <div class="sub" style="line-height:1.6;margin-top:4px">
+            1 · En la compu, abre drive.google.com con la cuenta del teléfono (X7 o M7).<br>
+            2 · Entra a la carpeta <b>AlusheStore</b> y descarga los archivos <b>base_…json</b>.<br>
+            3 · Arrástralos aquí. Se calculan en tu navegador: a Supabase solo suben los totales.
+          </div>
+          <div class="imp-fila">
+            <label class="imp-lbl">¿De qué teléfono son?
+              <select id="imp-disp" class="orden-select">
+                <option value="X7">X7</option><option value="M7">M7</option><option value="">Otro / no sé</option>
+              </select>
+            </label>
+          </div>
+          <label class="imp-drop" id="imp-drop">
+            <input type="file" id="imp-files" accept=".json,application/json" multiple hidden>
+            <span class="osito"></span>
+            <b>Arrastra los base_…json aquí</b>
+            <span>o toca para elegirlos</span>
+          </label>
+          <div id="imp-preview"></div>
+        </div>
+
+        <div class="sec"><span class="n holo">03</span><h2>Todos los cortes</h2></div>
+        <div id="ec-lista"></div>
+       </div>
       </section>
 
     </main>
@@ -2328,7 +2406,7 @@
       // Estado activo del nav inferior
       document.querySelectorAll('.bottom-nav-item').forEach(b =>
         b.classList.toggle('activo', b.dataset.nav === vista));
-      document.body.classList.toggle('en-dash', vista === 'dashboard');
+      document.body.classList.toggle('en-dash', vista === 'dashboard' || vista === 'cortes');
       if (vista === 'dashboard' && DSH.productos.length) setTimeout(renderDashboard, 30);
       if (vista === 'banners') cargarBanners();
       if (vista === 'entrega') cargarPuntos();
@@ -2506,6 +2584,7 @@
         DSH.cargando = false;
       }
       cargarRifaPanel();
+      cargarCortes();
     }
 
     function renderDashboard() {
@@ -2569,8 +2648,6 @@
       dibujarGraficaVentas(act);
       pintarRankings(act, porId);
       pintarSalud(prods, movs, act);
-      document.getElementById('dsh-tk-sub').textContent =
-        MESES_C[new Date().getMonth()].replace(/^./, c => c.toUpperCase()) + ' ' + new Date().getFullYear() + ' · X7 + M7';
     }
 
     function pintarLive() {
@@ -2819,6 +2896,235 @@
         chip('verSinImagen()', 'var(--surface)', 'var(--line)', 'var(--ink-mid)', '🖼 ' + sinImg.length + ' sin imagen') +
         '</div>';
     }
+
+    // ═══════════════════════════════════════
+    // ESTADO DE CUENTA — cortes (tabla `cortes`, ver sql/cortes.sql)
+    // ═══════════════════════════════════════
+    const EC = { cortes: [], error: null, pendientes: [] };
+    const MESES_L = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+    const fmtMx2 = v => (v < 0 ? '−$' : '$') + Math.abs(Math.round(v)).toLocaleString('en-US');
+
+    // Mismo cálculo que CalculadoraMetricas.calcular() de la app
+    function corteDesdeRespaldo(j, dispositivo) {
+      const b = j.base || {};
+      const ventas = Array.isArray(j.ventas) ? j.ventas : [];
+      const detalles = Array.isArray(j.detallesVenta) ? j.detallesVenta : [];
+      const ids = new Set(ventas.map(v => v.id));
+      const total = ventas.reduce((s, v) => s + (Number(v.monto) || 0), 0);
+      const det = detalles.filter(d => ids.has(d.ventaId));
+      const costo = det.reduce((s, d) => s + (Number(d.costoUnitarioHistorico) || 0) * (Number(d.cantidad) || 0), 0);
+      const util = total - costo;
+      const idsConCosto = new Set(det.map(d => d.ventaId));
+      const margen = costo > 0 ? Math.trunc(util / costo * 100) : (total > 0 ? 100 : 0);
+      const porVend = {};
+      ventas.forEach(v => {
+        const k = String(v.vendedor || '').trim() || 'PRINCIPAL';
+        const x = porVend[k] || (porVend[k] = { vendedor: k, total_vendido: 0, num_ventas: 0 });
+        x.total_vendido += Number(v.monto) || 0; x.num_ventas++;
+      });
+      const enCurso = !b.cerrada && b.fechaCierre == null;
+      return {
+        clave_base: b.fechaCreacion + '|' + b.nombre,
+        sync_uuid: null,
+        dispositivo: dispositivo || null,
+        base_id_local: b.id ?? null,
+        nombre_periodo: b.nombre,
+        fecha_inicio: new Date(Number(b.fechaCreacion)).toISOString(),
+        fecha_cierre: b.fechaCierre ? new Date(Number(b.fechaCierre)).toISOString() : null,
+        en_curso: enCurso,
+        total_vendido: +total.toFixed(2),
+        num_ventas: ventas.length,
+        ticket_promedio: ventas.length ? +(total / ventas.length).toFixed(2) : 0,
+        costo_vendido: +costo.toFixed(2),
+        utilidad_neta: +util.toFixed(2),
+        margen_sobre_costo: margen,
+        ventas_con_costo: idsConCosto.size,
+        ventas_sin_costo: ventas.filter(v => !idsConCosto.has(v.id)).length,
+        valor_inventario_cierre: null,
+        piezas_inventario_cierre: null,
+        es_retroactivo: true,
+        origen: 'importado',
+        vendedores: Object.values(porVend).map(x => ({ ...x, total_vendido: +x.total_vendido.toFixed(2) })),
+        _exportadoEn: Number(j.exportadoEn || j.timestamp) || 0
+      };
+    }
+    function esRespaldoDeBase(j) {
+      return j && typeof j === 'object' && j.base && j.base.nombre != null && j.base.fechaCreacion != null && Array.isArray(j.ventas);
+    }
+
+    async function irACortes() {
+      irA('cortes');
+      await cargarCortes();
+    }
+
+    async function cargarCortes() {
+      try {
+        const { data, error } = await sb.from('cortes')
+          .select('*, corte_vendedores(vendedor, total_vendido, num_ventas)')
+          .order('fecha_inicio', { ascending: false });
+        if (error) throw error;
+        EC.cortes = data || []; EC.error = null;
+      } catch (e) {
+        EC.cortes = []; EC.error = e;
+      }
+      pintarEstadoCuenta();
+      pintarTicketPanel();
+    }
+
+    // Agrupa por mes (de la fecha de inicio de la base) y suma X7 + M7
+    function cortesPorMes(cortes) {
+      const m = {};
+      cortes.forEach(c => {
+        const f = new Date(c.fecha_inicio);
+        const k = f.getFullYear() * 100 + f.getMonth();
+        const x = m[k] || (m[k] = { k, anio: f.getFullYear(), mes: f.getMonth(), total: 0, costo: 0, util: 0, ventas: 0, cortes: [], vend: {}, enCurso: false });
+        x.total += Number(c.total_vendido) || 0; x.costo += Number(c.costo_vendido) || 0;
+        x.util += Number(c.utilidad_neta) || 0; x.ventas += Number(c.num_ventas) || 0;
+        x.enCurso = x.enCurso || c.en_curso;
+        x.cortes.push(c);
+        (c.corte_vendedores || []).forEach(v => x.vend[v.vendedor] = (x.vend[v.vendedor] || 0) + (Number(v.total_vendido) || 0));
+      });
+      return Object.values(m).sort((a, b) => b.k - a.k);
+    }
+
+    function deltaHtml(act, prev) {
+      if (!prev) return '';
+      const pct = Math.round((act - prev) / Math.abs(prev) * 100);
+      if (!pct) return '<span class="delta neutro">=</span>';
+      return `<span class="delta ${pct > 0 ? 'up' : 'down'}">${pct > 0 ? '▲' : '▼'} ${Math.abs(pct)}%</span>`;
+    }
+
+    function ticketMes(x, prev, compacto) {
+      const margen = x.costo > 0 ? Math.trunc(x.util / x.costo * 100) : (x.total > 0 ? 100 : 0);
+      const ticket = x.ventas ? x.total / x.ventas : 0;
+      const disp = [...new Set(x.cortes.map(c => c.dispositivo).filter(Boolean))].join(' + ') || 'X7 + M7';
+      const vend = Object.entries(x.vend).sort((a, b) => b[1] - a[1]);
+      return `<div class="tk-head"><span>Alushe Store</span><span class="osito"></span><span>Estado de cuenta</span></div>
+        <div class="tk-sub">${MESES_L[x.mes]} ${x.anio} · ${x.cortes.length} corte${x.cortes.length !== 1 ? 's' : ''} · ${escHtml(disp)}${x.enCurso ? ' · en curso' : ''}</div>
+        <div class="tk-row"><span class="k">Venta real</span><span class="dots"></span><span class="v">${fmtMx2(x.total)}${prev ? deltaHtml(x.total, prev.total) : ''}</span></div>
+        <div class="tk-row"><span class="k">Costo vendido</span><span class="dots"></span><span class="v">${fmtMx2(-x.costo)}</span></div>
+        <div class="tk-row"><span class="k">Utilidad</span><span class="dots"></span><span class="v">${fmtMx2(x.util)}${prev ? deltaHtml(x.util, prev.util) : ''}</span></div>
+        <div class="tk-row"><span class="k">Margen s/ costo</span><span class="dots"></span><span class="v">${margen}%</span></div>
+        <div class="tk-row"><span class="k">Ventas · ticket prom.</span><span class="dots"></span><span class="v">${fmtN(x.ventas)} · ${fmtMx2(ticket)}</span></div>
+        ${compacto ? '' : vend.map(([n, v]) => `<div class="tk-row sub2"><span class="k">${escHtml(n)}</span><span class="dots"></span><span class="v">${fmtMx2(v)}</span></div>`).join('')}
+        <div class="tk-foot"><span>Total del mes</span><span>${fmtMx2(x.total)}</span></div>`;
+    }
+
+    // Tarjeta 03 del panel: el mes más reciente con cortes
+    function pintarTicketPanel() {
+      const el = document.getElementById('dsh-tk-body');
+      if (!el) return;
+      const tk = el.closest('.ticket');
+      const meses = cortesPorMes(EC.cortes);
+      if (!meses.length) {
+        tk.innerHTML = `<div class="tk-head"><span>Alushe Store</span><span class="osito"></span><span>Estado de cuenta</span></div>
+          <div class="tk-sub">X7 + M7</div>
+          <div id="dsh-tk-body"><div class="tk-empty"><span class="osito"></span><br>${EC.error ? 'Falta correr <b>sql/cortes.sql</b> en Supabase.' : 'Esperando cortes.<br>Importa los respaldos de Drive o espera a que la app los suba.'}</div></div>`;
+        return;
+      }
+      tk.innerHTML = ticketMes(meses[0], meses[1], false) + '<div id="dsh-tk-body" hidden></div>';
+    }
+
+    function pintarEstadoCuenta() {
+      const cont = document.getElementById('ec-meses'), lista = document.getElementById('ec-lista');
+      if (!cont) return;
+      if (EC.error) {
+        const msg = `<div class="card"><h3>Todavía no existe la tabla de cortes</h3><div class="sub">Corre <b>sql/cortes.sql</b> en el SQL Editor de Supabase y recarga.</div></div>`;
+        cont.innerHTML = msg; lista.innerHTML = ''; return;
+      }
+      const meses = cortesPorMes(EC.cortes);
+      cont.innerHTML = meses.length
+        ? '<div class="tk-meses">' + meses.map((x, i) => `<div class="ticket">${ticketMes(x, meses[i + 1], false)}</div>`).join('') + '</div>'
+        : '<div class="card"><div class="vacio" style="padding:4px 0">Aún no hay cortes. Importa los respaldos de Drive abajo.</div></div>';
+      lista.innerHTML = EC.cortes.length ? `<div class="card imp-scroll"><table class="imp-tabla">
+        <thead><tr><th>Base</th><th>Venta</th><th>Costo</th><th>Utilidad</th><th>Margen</th><th>Ventas</th><th>Origen</th><th></th></tr></thead><tbody>
+        ${EC.cortes.map(c => `<tr>
+          <td>${escHtml(c.nombre_periodo)}<small>${escHtml(c.dispositivo || '—')} · ${fechaCorta(c.fecha_inicio)} → ${c.fecha_cierre ? fechaCorta(c.fecha_cierre) : 'en curso'}</small></td>
+          <td>${fmtMx2(c.total_vendido)}</td><td>${fmtMx2(c.costo_vendido)}</td><td>${fmtMx2(c.utilidad_neta)}</td>
+          <td>${c.margen_sobre_costo}%</td><td>${c.num_ventas}</td><td>${c.origen === 'app' ? 'app' : 'importado'}</td>
+          <td><button type="button" class="ec-borrar" title="Borrar este corte" onclick="borrarCorte(${c.id})">✕</button></td></tr>`).join('')}
+        </tbody></table></div>` : '';
+    }
+    function fechaCorta(iso) { const f = new Date(iso); return f.getDate() + ' ' + MESES_C[f.getMonth()] + ' ' + String(f.getFullYear()).slice(2); }
+
+    async function borrarCorte(id) {
+      const c = EC.cortes.find(x => x.id === id);
+      if (!c || !confirm(`¿Borrar el corte "${c.nombre_periodo}"?\n\nSolo se borra el resumen en la web; las ventas del teléfono no se tocan. Lo puedes volver a importar.`)) return;
+      const { error } = await sb.from('cortes').delete().eq('id', id);
+      if (error) { toast('No se pudo borrar: ' + error.message, 'error'); return; }
+      toast('Corte borrado', 'success');
+      cargarCortes();
+    }
+
+    // ── Importador ──
+    async function leerRespaldos(files) {
+      const disp = document.getElementById('imp-disp').value;
+      const porClave = {}, ignorados = [];
+      for (const f of files) {
+        try {
+          const j = JSON.parse(await f.text());
+          if (!esRespaldoDeBase(j)) { ignorados.push(f.name); continue; }
+          const c = corteDesdeRespaldo(j, disp);
+          c._archivo = f.name;
+          const prev = porClave[c.clave_base];
+          if (!prev || c._exportadoEn > prev._exportadoEn || (c._exportadoEn === prev._exportadoEn && c.num_ventas > prev.num_ventas)) porClave[c.clave_base] = c;
+        } catch { ignorados.push(f.name); }
+      }
+      EC.pendientes = Object.values(porClave).sort((a, b) => a.fecha_inicio.localeCompare(b.fecha_inicio));
+      pintarPreview(ignorados);
+    }
+
+    function pintarPreview(ignorados) {
+      const el = document.getElementById('imp-preview');
+      const existentes = {}; EC.cortes.forEach(c => existentes[c.clave_base] = c);
+      const n = EC.pendientes.length;
+      if (!n) {
+        el.innerHTML = `<div class="imp-msg" style="margin-top:12px">${ignorados.length ? 'Ninguno de los archivos es un respaldo de base (base_…json). Ignorados: ' + escHtml(ignorados.join(', ')) : ''}</div>`;
+        return;
+      }
+      const tot = EC.pendientes.reduce((s, c) => s + c.total_vendido, 0);
+      el.innerHTML = `<div class="imp-scroll"><table class="imp-tabla">
+        <thead><tr><th>Base</th><th>Ventas</th><th>Venta</th><th>Costo</th><th>Utilidad</th><th>Margen</th><th>Estado</th></tr></thead><tbody>
+        ${EC.pendientes.map(c => {
+          const ya = existentes[c.clave_base];
+          const estado = ya ? (ya.origen === 'app' && !ya.en_curso ? 'ya está (de la app)' : 'se actualiza') : 'nuevo';
+          return `<tr><td>${escHtml(c.nombre_periodo)}<small>${fechaCorta(c.fecha_inicio)} → ${c.fecha_cierre ? fechaCorta(c.fecha_cierre) : 'en curso'} · ${c.vendedores.map(v => escHtml(v.vendedor)).join(', ') || 'sin ventas'}</small></td>
+            <td>${c.num_ventas}</td><td>${fmtMx2(c.total_vendido)}</td><td>${fmtMx2(c.costo_vendido)}</td><td>${fmtMx2(c.utilidad_neta)}</td>
+            <td>${c.margen_sobre_costo}%</td><td>${estado}</td></tr>`;
+        }).join('')}
+        </tbody></table></div>
+        <div class="imp-acciones">
+          <button type="button" class="btn-ink" id="imp-subir" onclick="subirPendientes()">Subir ${n} corte${n !== 1 ? 's' : ''} · ${fmtMx2(tot)}</button>
+          <button type="button" class="tbl-toggle" style="margin:0" onclick="EC.pendientes=[];document.getElementById('imp-preview').innerHTML=''">Cancelar</button>
+          <span class="imp-msg" id="imp-msg">${ignorados.length ? 'Ignorados (no son de base): ' + escHtml(ignorados.join(', ')) : ''}</span>
+        </div>`;
+    }
+
+    async function subirPendientes() {
+      const btn = document.getElementById('imp-subir'), msg = document.getElementById('imp-msg');
+      btn.disabled = true;
+      let ok = 0, omit = 0; const fallos = [];
+      for (const [i, c] of EC.pendientes.entries()) {
+        msg.textContent = `Subiendo ${i + 1} de ${EC.pendientes.length}…`;
+        const p = { ...c }; delete p._archivo; delete p._exportadoEn;
+        const { data, error } = await sb.rpc('subir_corte', { p });
+        if (error || !data || !data.ok) fallos.push(c.nombre_periodo + ': ' + (error?.message || 'error'));
+        else if (data.omitido) omit++; else ok++;
+      }
+      EC.pendientes = [];
+      document.getElementById('imp-preview').innerHTML = `<div class="imp-msg" style="margin-top:12px">✓ ${ok} subido${ok !== 1 ? 's' : ''}${omit ? ` · ${omit} ya los había subido la app` : ''}${fallos.length ? '<br>⚠️ ' + fallos.map(escHtml).join('<br>⚠️ ') : ''}</div>`;
+      toast(fallos.length ? 'Algunos cortes fallaron' : '✅ Cortes importados', fallos.length ? 'error' : 'success');
+      cargarCortes();
+    }
+
+    (function initImportador() {
+      const input = document.getElementById('imp-files'), drop = document.getElementById('imp-drop');
+      if (!input) return;
+      input.addEventListener('change', () => { if (input.files.length) leerRespaldos([...input.files]); input.value = ''; });
+      ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+      ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+      drop.addEventListener('drop', e => { const f = [...(e.dataTransfer?.files || [])]; if (f.length) leerRespaldos(f); });
+    })();
 
     function animarNum(id, destino) {
       const el = document.getElementById(id);
