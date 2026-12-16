@@ -3071,6 +3071,19 @@
         } catch { ignorados.push(f.name); }
       }
       EC.pendientes = Object.values(porClave).sort((a, b) => a.fecha_inicio.localeCompare(b.fecha_inicio));
+      // En el teléfono solo hay una base activa a la vez: si una base quedó "abierta" en su
+      // respaldo pero hay otra más nueva, se cerró cuando empezó la siguiente.
+      EC.pendientes.forEach((c, i) => {
+        const sig = EC.pendientes[i + 1];
+        if (c.en_curso && sig) {
+          c.en_curso = false;
+          c.fecha_cierre = sig.fecha_inicio;
+          c._cierreInferido = true;
+        }
+        // Respaldo hecho antes del cierre: pueden faltar las últimas ventas
+        const cierre = c.fecha_cierre ? new Date(c.fecha_cierre).getTime() : null;
+        c._respaldoViejo = !!(cierre && c._exportadoEn && c._exportadoEn < cierre - 60000);
+      });
       pintarPreview(ignorados);
     }
 
@@ -3088,7 +3101,9 @@
         ${EC.pendientes.map(c => {
           const ya = existentes[c.clave_base];
           const estado = ya ? (ya.origen === 'app' && !ya.en_curso ? 'ya está (de la app)' : 'se actualiza') : 'nuevo';
-          return `<tr><td>${escHtml(c.nombre_periodo)}<small>${fechaCorta(c.fecha_inicio)} → ${c.fecha_cierre ? fechaCorta(c.fecha_cierre) : 'en curso'} · ${c.vendedores.map(v => escHtml(v.vendedor)).join(', ') || 'sin ventas'}</small></td>
+          const resp = c._exportadoEn ? 'respaldo del ' + fechaCorta(new Date(c._exportadoEn).toISOString()) : 'respaldo sin fecha';
+          return `<tr><td>${escHtml(c.nombre_periodo)}<small>${fechaCorta(c.fecha_inicio)} → ${c.fecha_cierre ? fechaCorta(c.fecha_cierre) + (c._cierreInferido ? '*' : '') : 'en curso'} · ${c.vendedores.map(v => escHtml(v.vendedor)).join(', ') || 'sin ventas'}</small>
+            <small${c._respaldoViejo ? ' style="color:var(--warn)"' : ''}>${c._respaldoViejo ? '⚠️ ' + resp + ' — antes del cierre, pueden faltar ventas' : resp}</small></td>
             <td>${c.num_ventas}</td><td>${fmtMx2(c.total_vendido)}</td><td>${fmtMx2(c.costo_vendido)}</td><td>${fmtMx2(c.utilidad_neta)}</td>
             <td>${c.margen_sobre_costo}%</td><td>${estado}</td></tr>`;
         }).join('')}
@@ -3097,7 +3112,9 @@
           <button type="button" class="btn-ink" id="imp-subir" onclick="subirPendientes()">Subir ${n} corte${n !== 1 ? 's' : ''} · ${fmtMx2(tot)}</button>
           <button type="button" class="tbl-toggle" style="margin:0" onclick="EC.pendientes=[];document.getElementById('imp-preview').innerHTML=''">Cancelar</button>
           <span class="imp-msg" id="imp-msg">${ignorados.length ? 'Ignorados (no son de base): ' + escHtml(ignorados.join(', ')) : ''}</span>
-        </div>`;
+        </div>
+        ${EC.pendientes.some(c => c._cierreInferido) ? '<div class="imp-msg" style="margin-top:8px">* Cierre deducido: el respaldo dice "abierta", pero ya existe una base más nueva de este teléfono.</div>' : ''}
+        ${EC.pendientes.some(c => c._respaldoViejo) ? '<div class="imp-msg" style="margin-top:4px;color:var(--warn)">⚠️ Compara esas bases contra la app (ventas y total). Si no cuadran, abre la base en la app y toca la nube para respaldarla de nuevo, luego vuelve a importar.</div>' : ''}`;
     }
 
     async function subirPendientes() {
