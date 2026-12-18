@@ -1002,7 +1002,7 @@
       try {
         const { data, error } = await sb.from('productos').select('*').order('nombre');
         if (error) throw error;
-        todosLosProductos = data.filter(r => r.nombre && r.precio).map(r => ({
+        todosLosProductos = data.filter(r => r.nombre && r.precio && !r.archivado).map(r => ({
           Producto:   r.nombre,
           Precio:     r.precio,
           URL_Imagen: r.url_imagen || '',

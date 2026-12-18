@@ -1229,6 +1229,11 @@
     .dsh .seg { display: inline-flex; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
     .dsh .seg button { font-family: var(--mono); font-size: 12px; padding: 7px 13px; border-radius: 999px; color: var(--ink-mid); background: none; }
     .dsh .seg button.on { background: var(--ink); color: var(--cream); }
+    .dsh .seg-corte { font-family: var(--mono); font-size: 12px; padding: 7px 12px; border-radius: 999px; border: none; background: none; color: var(--ink-mid); outline: none; cursor: pointer; max-width: 160px; -webkit-appearance: none; appearance: none; }
+    .dsh .seg-corte.on { background: var(--ink); color: var(--cream); }
+    .dsh .seg button { white-space: nowrap; }
+    @media (max-width: 440px) { .dsh .seg button { padding: 7px 10px; } .dsh .seg-corte { max-width: 110px; padding: 7px 10px; } }
+    .dsh .est.real { border-style: solid; border-color: var(--good); color: var(--good); }
 
     .dsh .sec { margin: 28px 0 12px; display: flex; align-items: baseline; gap: 10px; }
     .dsh .sec .n, .dsh .sec h2 { font-family: var(--mono); font-size: 12px; font-weight: 500; }
@@ -1508,6 +1513,7 @@
             <div class="live" id="dsh-live"><i></i><span>cargando…</span></div>
             <div class="seg" id="dsh-seg" role="group" aria-label="Periodo">
               <button type="button" data-d="7">7 días</button><button type="button" data-d="30" class="on">30 días</button><button type="button" data-d="90">90 días</button>
+              <select id="dsh-corte" class="seg-corte" aria-label="Ver una base cerrada" hidden><option value="">Corte ▾</option></select>
             </div>
           </div>
         </div>
@@ -1522,13 +1528,13 @@
             <div class="foot" id="k-pz-f">&nbsp;</div>
           </div>
           <div class="card kpi">
-            <div class="lbl">Venta <span class="est">estimada</span></div>
+            <div class="lbl" id="k-venta-l">Venta <span class="est">estimada</span></div>
             <div class="val" id="k-venta">—</div>
             <span class="delta" id="k-venta-d"></span>
-            <div class="foot">a precio de lista · el cobro real llega con los cortes</div>
+            <div class="foot" id="k-venta-f">a precio de lista · el cobro real llega con los cortes</div>
           </div>
           <div class="card kpi">
-            <div class="lbl">Utilidad <span class="est">estimada</span></div>
+            <div class="lbl" id="k-util-l">Utilidad <span class="est">estimada</span></div>
             <div class="val" id="k-util">—</div>
             <span class="delta" id="k-util-d"></span>
             <div class="foot" id="k-util-f">&nbsp;</div>
@@ -1812,6 +1818,7 @@
           <button class="filtro-chip activo" data-filtro="todos" onclick="cambiarFiltro(this)">Todos</button>
           <button class="filtro-chip verde" data-filtro="Disponible" onclick="cambiarFiltro(this)">Disponibles</button>
           <button class="filtro-chip rojo"  data-filtro="Agotado"    onclick="cambiarFiltro(this)">Agotados</button>
+          <button class="filtro-chip"       data-filtro="archivados" onclick="cambiarFiltro(this)">🗄 Archivados</button>
         </div>
 
         <!-- Orden -->
@@ -1852,7 +1859,7 @@
               <option value="Belleza y cuidado personal">Belleza y cuidado personal</option>
               <option value="Otros">Otros</option>
             </select>
-            <button class="barra-lote-btn agotado" onclick="accionLoteEliminar()">🗑️ Borrar</button>
+            <button class="barra-lote-btn agotado" id="lote-archivar" onclick="accionLoteArchivar()">🗄 Archivar</button>
             <button class="barra-lote-btn cancelar"   onclick="cancelarLote()">Cancelar</button>
           </div>
         </div>
@@ -2204,14 +2211,17 @@
     <div class="modal-edit" style="max-height:auto;">
       <div class="modal-edit-handle"></div>
       <div style="text-align:center; padding:8px 0 20px;">
-        <div style="font-size:40px; margin-bottom:12px;">🗑️</div>
-        <div style="font-size:16px; font-weight:800; color:var(--ink); margin-bottom:8px;">¿Eliminar producto?</div>
-        <div style="font-size:13px; color:var(--ink-lt); font-weight:500; margin-bottom:24px;" id="modal-eliminar-nombre">—</div>
+        <div style="font-size:40px; margin-bottom:12px;">🗄</div>
+        <div style="font-size:16px; font-weight:800; color:var(--ink); margin-bottom:8px;">¿Archivar producto?</div>
+        <div style="font-size:13px; color:var(--ink); font-weight:600; margin-bottom:8px;" id="modal-eliminar-nombre">—</div>
+        <div style="font-size:12px; color:var(--ink-lt); font-weight:500; margin-bottom:24px; line-height:1.45;">
+          Se oculta del catálogo y del admin. Sus ventas y movimientos se conservan, y lo puedes restaurar desde <b>Archivados</b>.
+        </div>
         <div style="display:flex; gap:10px;">
           <button class="btn-cancelar" style="flex:1;" onclick="cerrarModalEliminar()">Cancelar</button>
-          <button id="btn-confirmar-eliminar" class="btn-guardar" style="flex:1; background:var(--red);"
+          <button id="btn-confirmar-eliminar" class="btn-guardar" style="flex:1; background:var(--ink);"
                   onclick="confirmarEliminar()">
-            Sí, eliminar
+            Sí, archivar
           </button>
         </div>
       </div>
@@ -2539,7 +2549,7 @@
     // Fuente: productos + movimientos_inventario (lo que la app registra al surtir).
     // Montos = estimados a precio de lista; el dinero real llegará con los cortes.
     // ═══════════════════════════════════════
-    const DSH = { dias: 30, productos: [], movs: [], movsError: null, actualizado: null, cargando: false };
+    const DSH = { dias: 30, corteId: null, productos: [], movs: [], movsError: null, actualizado: null, cargando: false };
     const DIA_MS = 86400000;
     const MESES_C = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
     const SERIES_VEND = [
@@ -2662,10 +2672,13 @@
       DSH.cargando = true;
       try {
         const cols = 'id, nombre, estado, precio, precio_mxn, piezas_por_precio, categoria, url_imagen, url_github, fecha, stock, costo, stock_minimo';
-        let res = await sb.from('productos').select(cols);
+        let res = await sb.from('productos').select(cols + ', archivado');
+        if (res.error) res = await sb.from('productos').select(cols);
         if (res.error) res = await sb.from('productos').select('id, nombre, estado, precio, categoria, url_imagen, url_github, fecha, stock, costo, stock_minimo');
         if (res.error) throw res.error;
-        DSH.productos = res.data || [];
+        // Todos (para nombrar ventas viejas) y activos (para inventario, salud y pendientes)
+        DSH.todos = res.data || [];
+        DSH.productos = DSH.todos.filter(p => !p.archivado);
         try { DSH.movs = await leerMovimientos(); DSH.movsError = null; }
         catch (e) { DSH.movs = []; DSH.movsError = e; }
         DSH.actualizado = new Date();
@@ -2682,37 +2695,129 @@
       cargarCortes();
     }
 
-    function renderDashboard() {
-      const prods = DSH.productos, movs = DSH.movs, d = DSH.dias;
-      const porId = {}; prods.forEach(p => porId[p.id] = p);
+    // ── Periodo del panel: últimos N días, o las fechas exactas de una base cerrada ──
+    function cortesCerrados() {
+      return (typeof EC !== 'undefined' ? EC.cortes : [])
+        .filter(c => !c.en_curso && c.fecha_cierre)
+        .sort((a, b) => new Date(b.fecha_cierre) - new Date(a.fecha_cierre));
+    }
+    function inicioDia(t) { const f = new Date(t); f.setHours(0, 0, 0, 0); return f.getTime(); }
+    function periodoDsh() {
       const ahora = Date.now();
-      const iniAct = ahora - d * DIA_MS, iniPrev = ahora - 2 * d * DIA_MS;
-      const act = agregarVentas(movs, iniAct, ahora + 1, porId);
-      const prev = agregarVentas(movs, iniPrev, iniAct, porId);
+      const c = DSH.corteId ? cortesCerrados().find(x => String(x.id) === String(DSH.corteId)) : null;
+      if (c) {
+        const desde = new Date(c.fecha_inicio).getTime(), hasta = new Date(c.fecha_cierre).getTime();
+        const prevCorte = cortesCerrados().find(x => x.id !== c.id && (x.dispositivo || '') === (c.dispositivo || '')
+          && new Date(x.fecha_cierre).getTime() <= desde + 60000) || null;
+        const dur = hasta - desde;
+        return {
+          desde, hasta, corte: c, prevCorte,
+          prevDesde: prevCorte ? new Date(prevCorte.fecha_inicio).getTime() : desde - dur,
+          prevHasta: prevCorte ? new Date(prevCorte.fecha_cierre).getTime() : desde,
+          dias: Math.max(1, Math.round((inicioDia(hasta) - inicioDia(desde)) / DIA_MS) + 1)
+        };
+      }
+      const d = DSH.dias;
+      return { desde: ahora - d * DIA_MS, hasta: ahora + 1, prevDesde: ahora - 2 * d * DIA_MS, prevHasta: ahora - d * DIA_MS, dias: d, corte: null, prevCorte: null };
+    }
+    const diaMes = t => { const f = new Date(t); return f.getDate() + ' ' + MESES_C[f.getMonth()]; };
+    const margenApp = (util, costo, total) => costo > 0 ? Math.trunc(util / costo * 100) : (total > 0 ? 100 : 0);
+
+    // En 7/30/90 días: el dinero es estimado, pero se muestra el real del último corte como referencia
+    function pintarPistaCorte() {
+      if (DSH.corteId) return;
+      const ult = cortesCerrados()[0];
+      document.getElementById('k-venta-f').innerHTML = ult
+        ? `a precio de lista · último corte real: <b>${fmtMx(Number(ult.total_vendido) || 0)}</b> <a href="#" onclick="verCorteEnPanel('${ult.id}');return false" style="color:var(--azul)">ver</a>`
+        : 'a precio de lista · el cobro real llega con los cortes';
+    }
+
+    function llenarSelectorCortes() {
+      const sel = document.getElementById('dsh-corte');
+      if (!sel) return;
+      const lista = cortesCerrados();
+      if (DSH.corteId && !lista.some(c => String(c.id) === String(DSH.corteId))) DSH.corteId = null;
+      sel.innerHTML = '<option value="">Corte ▾</option>' + lista.map(c =>
+        `<option value="${c.id}">${escHtml(c.nombre_periodo || 'Base')} · ${diaMes(c.fecha_inicio)}–${diaMes(c.fecha_cierre)}${c.dispositivo ? ' · ' + escHtml(c.dispositivo) : ''}</option>`).join('');
+      sel.hidden = !lista.length;
+      sel.value = DSH.corteId ? String(DSH.corteId) : '';
+      sel.classList.toggle('on', !!DSH.corteId);
+    }
+
+    function verCorteEnPanel(id) {
+      DSH.corteId = id;
+      document.querySelectorAll('#dsh-seg button').forEach(x => x.classList.remove('on'));
+      llenarSelectorCortes();
+      if (DSH.productos.length) renderDashboard();
+    }
+
+    function renderDashboard() {
+      const prods = DSH.productos, movs = DSH.movs;
+      const porId = {}; (DSH.todos || prods).forEach(p => porId[p.id] = p);
+      const P = periodoDsh(), d = P.dias;
+      const iniAct = P.desde;
+      const act = agregarVentas(movs, P.desde, P.hasta, porId);
+      const prev = agregarVentas(movs, P.prevDesde, P.prevHasta, porId);
 
       // Saludo + estado
       const h = new Date().getHours();
       document.getElementById('dsh-saludo').textContent = (h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches') + ' 👋';
       pintarLive();
 
-      // KPIs de ventas
+      // KPI de piezas (siempre de la bitácora)
       if (DSH.movsError) {
-        ['k-pz', 'k-venta', 'k-util'].forEach(id => { const el = document.getElementById(id); el.textContent = '—'; el.dataset.v = 0; });
-        ['k-pz-d', 'k-venta-d', 'k-util-d'].forEach(id => document.getElementById(id).textContent = '');
+        const el = document.getElementById('k-pz'); el.textContent = '—'; el.dataset.v = 0;
+        document.getElementById('k-pz-d').textContent = '';
         document.getElementById('k-pz-f').textContent = 'no se pudo leer la bitácora de movimientos';
-        document.getElementById('k-util-f').innerHTML = '&nbsp;';
       } else {
         contarA('k-pz', act.pz, fmtN);
-        contarA('k-venta', act.venta, fmtMx);
-        contarA('k-util', act.util, fmtMx);
         pintarDelta('k-pz-d', act.pz, prev.pz);
-        pintarDelta('k-venta-d', act.venta, prev.venta);
-        pintarDelta('k-util-d', act.util, prev.util);
-        document.getElementById('k-pz-f').textContent = 'vs. ' + d + ' días anteriores (' + fmtN(prev.pz) + ' pz)' +
-          (act.apartadas > 0 ? ' · ' + fmtN(act.apartadas) + ' apartadas' : '');
-        const margen = (act.venta - act.util) > 0 ? Math.round(act.util / (act.venta - act.util) * 100) : 0;
-        document.getElementById('k-util-f').textContent = (act.util ? 'margen ' + margen + '% sobre costo' : 'sin ventas con costo') +
-          (act.sinCosto.size ? ' · ' + act.sinCosto.size + ' sin costo fuera' : '');
+        const primerMov = movs.length ? new Date(movs[0].creado).getTime() : null;
+        const parcial = P.corte && (!primerMov || primerMov > P.desde + DIA_MS);
+        document.getElementById('k-pz-f').textContent =
+          (P.corte ? (P.prevCorte ? 'vs. corte anterior' : 'vs. mismos días antes') : 'vs. ' + d + ' días anteriores') +
+          ' (' + fmtN(prev.pz) + ' pz)' + (act.apartadas > 0 ? ' · ' + fmtN(act.apartadas) + ' apartadas' : '') +
+          (parcial ? ' · la bitácora empieza el ' + (primerMov ? diaMes(primerMov) : '—') + ', cubre parte de la base' : '');
+      }
+
+      // KPIs de dinero: reales si se eligió un corte, estimados si no
+      if (P.corte) {
+        const c = P.corte, pc = P.prevCorte;
+        const total = Number(c.total_vendido) || 0, util = Number(c.utilidad_neta) || 0, costo = Number(c.costo_vendido) || 0;
+        const nv = Number(c.num_ventas) || 0;
+        document.getElementById('k-venta-l').innerHTML = 'Venta <span class="est real">real</span>';
+        document.getElementById('k-util-l').innerHTML = 'Utilidad <span class="est real">real</span>';
+        contarA('k-venta', total, fmtMx);
+        contarA('k-util', util, fmtMx);
+        if (pc) {
+          pintarDelta('k-venta-d', total, Number(pc.total_vendido) || 0);
+          pintarDelta('k-util-d', util, Number(pc.utilidad_neta) || 0);
+        } else {
+          document.getElementById('k-venta-d').textContent = '';
+          document.getElementById('k-util-d').textContent = '';
+        }
+        document.getElementById('k-venta-f').textContent = fmtN(nv) + ' ventas · ticket ' + fmtMx(nv ? total / nv : 0) +
+          (pc ? ' · vs. «' + (pc.nombre_periodo || 'corte anterior') + '»' : '');
+        const sinC = Number(c.ventas_sin_costo) || 0;
+        document.getElementById('k-util-f').textContent = 'margen ' + margenApp(util, costo, total) + '% sobre costo · cobrado en la base' +
+          (sinC ? ' · ' + fmtN(sinC) + ' ventas sin costo cuentan completas' : '');
+      } else {
+        document.getElementById('k-venta-l').innerHTML = 'Venta <span class="est">estimada</span>';
+        document.getElementById('k-util-l').innerHTML = 'Utilidad <span class="est">estimada</span>';
+        pintarPistaCorte();
+        if (DSH.movsError) {
+          ['k-venta', 'k-util'].forEach(id => { const el = document.getElementById(id); el.textContent = '—'; el.dataset.v = 0; });
+          ['k-venta-d', 'k-util-d'].forEach(id => document.getElementById(id).textContent = '');
+          document.getElementById('k-util-f').innerHTML = '&nbsp;';
+        } else {
+          contarA('k-venta', act.venta, fmtMx);
+          contarA('k-util', act.util, fmtMx);
+          pintarDelta('k-venta-d', act.venta, prev.venta);
+          pintarDelta('k-util-d', act.util, prev.util);
+          const margen = (act.venta - act.util) > 0 ? Math.round(act.util / (act.venta - act.util) * 100) : 0;
+          document.getElementById('k-util-f').textContent = (act.util ? 'margen ' + margen + '% sobre costo' : 'sin ventas con costo') +
+            (act.sinCosto.size ? ' · ' + act.sinCosto.size + ' sin costo fuera' : '');
+        }
       }
 
       // Inventario hoy y al inicio del periodo (reconstruido con la bitácora)
@@ -2755,9 +2860,11 @@
     setInterval(pintarLive, 30000);
 
     function dibujarGraficaVentas(act) {
-      const d = DSH.dias, svg = document.getElementById('dsh-chart'), box = document.getElementById('dsh-chart-box');
-      document.getElementById('dsh-chart-sub').textContent = 'últimos ' + d + ' días · quién surtió';
-      const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+      const P = periodoDsh(), d = P.dias, svg = document.getElementById('dsh-chart'), box = document.getElementById('dsh-chart-box');
+      document.getElementById('dsh-chart-sub').textContent = P.corte
+        ? (P.corte.nombre_periodo || 'Base') + ' · ' + diaMes(P.desde) + ' – ' + diaMes(P.hasta) + ' · quién surtió'
+        : 'últimos ' + d + ' días · quién surtió';
+      const hoy = new Date(P.corte ? P.hasta : Date.now()); hoy.setHours(0, 0, 0, 0);
       const dias = Array.from({ length: d }, (_, i) => {
         const f = new Date(hoy); f.setDate(hoy.getDate() - (d - 1) + i);
         const v = act.porDia[claveDia(f)] || {};
@@ -2783,7 +2890,7 @@
         g += `<line x1="${pl}" x2="${W - pr}" y1="${y(t)}" y2="${y(t)}" stroke="#ecebd9" stroke-width="1"/>`;
         g += `<text x="${pl - 7}" y="${y(t) + 3.5}" text-anchor="end" font-family="DM Mono" font-size="10" fill="#86857a">${t}</text>`;
       }
-      const cadaEtiqueta = d <= 7 ? 1 : d <= 30 ? 7 : 21;
+      const cadaEtiqueta = d <= 7 ? 1 : d <= 31 ? 7 : 21;
       dias.forEach((x, i) => {
         const cx = pl + i * slot + (slot - bw) / 2;
         let acc = 0;
@@ -2953,8 +3060,14 @@
     document.getElementById('dsh-seg').addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       DSH.dias = Number(b.dataset.d);
+      DSH.corteId = null;
       document.querySelectorAll('#dsh-seg button').forEach(x => x.classList.toggle('on', x === b));
+      llenarSelectorCortes();
       if (DSH.productos.length) renderDashboard();
+    });
+    document.getElementById('dsh-corte').addEventListener('change', e => {
+      if (e.target.value) { verCorteEnPanel(e.target.value); return; }
+      document.querySelector('#dsh-seg button[data-d="' + DSH.dias + '"]').click();
     });
     document.getElementById('dsh-tbl-btn').addEventListener('click', e => {
       const t = document.getElementById('dsh-tbl');
@@ -2966,8 +3079,9 @@
       clearTimeout(_dshRsz);
       _dshRsz = setTimeout(() => {
         if (DSH.productos.length && document.getElementById('vista-dashboard').classList.contains('activa')) {
-          const porId = {}; DSH.productos.forEach(p => porId[p.id] = p);
-          dibujarGraficaVentas(agregarVentas(DSH.movs, Date.now() - DSH.dias * DIA_MS, Date.now() + 1, porId));
+          const porId = {}; (DSH.todos || DSH.productos).forEach(p => porId[p.id] = p);
+          const P = periodoDsh();
+          dibujarGraficaVentas(agregarVentas(DSH.movs, P.desde, P.hasta, porId));
         }
       }, 200);
     });
@@ -3064,6 +3178,10 @@
       }
       pintarEstadoCuenta();
       pintarTicketPanel();
+      const habiaCorte = !!DSH.corteId;
+      llenarSelectorCortes();
+      if (DSH.productos.length && (habiaCorte || DSH.corteId)) renderDashboard();
+      else if (document.getElementById('k-venta-f')) pintarPistaCorte();
     }
 
     // Agrupa por mes (de la fecha de inicio de la base) y suma X7 + M7
@@ -3262,7 +3380,7 @@
       irA('bitacora');
       if (!document.getElementById('bt-desde').value) btPreset('7', true);
       if (!DSH.productos.length) {
-        try { const { data } = await sb.from('productos').select('id, nombre, precio, precio_mxn, piezas_por_precio, url_imagen, url_github'); DSH.productos = data || []; } catch {}
+        try { const { data } = await sb.from('productos').select('*'); DSH.todos = data || []; DSH.productos = DSH.todos.filter(p => !p.archivado); } catch {}
       }
       await btCargar();
     }
@@ -3305,7 +3423,7 @@
         return;
       }
       if (BT.rango !== clave) return; // llegó otra consulta más nueva
-      BT.porId = {}; DSH.productos.forEach(p => BT.porId[p.id] = p);
+      BT.porId = {}; (DSH.todos || DSH.productos).forEach(p => BT.porId[p.id] = p);
       BT.movs = filas.map(m => {
         const p = BT.porId[m.producto_id] || { nombre: 'Producto #' + m.producto_id };
         const a = Number(m.stock_anterior), n = Number(m.stock_nuevo);
@@ -3558,9 +3676,11 @@
         const estado    = document.getElementById('f-estado').value;
 
         // 0) ¿ya existe un producto con ese nombre?
-        const { data: existente } = await sb.from('productos').select('nombre').eq('nombre', nombre).maybeSingle();
+        const { data: existente } = await sb.from('productos').select('*').eq('nombre', nombre).maybeSingle();
         if (existente) {
-          const ok = confirm(`Ya existe un producto llamado "${nombre}".\n\n¿Quieres REEMPLAZARLO con estos nuevos datos?\n(Cancelar para cambiar el nombre)`);
+          const ok = confirm(existente.archivado
+            ? `Hay un producto ARCHIVADO llamado "${nombre}".\n\n¿Quieres restaurarlo y reemplazarlo con estos nuevos datos?\n(Cancelar para cambiar el nombre)`
+            : `Ya existe un producto llamado "${nombre}".\n\n¿Quieres REEMPLAZARLO con estos nuevos datos?\n(Cancelar para cambiar el nombre)`);
           if (!ok) {
             btn.disabled = false;
             btnTxt.textContent = 'Guardar producto';
@@ -3587,6 +3707,10 @@
         }, { onConflict: 'nombre' }).select('id').single();
 
         if (!error) {
+          // 3b) si reemplazó a uno archivado, vuelve a mostrarse
+          if (existente?.archivado && upData?.id) {
+            try { await setArchivado([upData.id], false); } catch (e) {}
+          }
           // 4) registrar el stock inicial como movimiento (deja bitácora)
           if (stockIni > 0 && upData && upData.id) {
             try { await sb.rpc('registrar_movimiento', { p_producto_id: upData.id, p_tipo: 'ajuste', p_cantidad: stockIni, p_motivo: 'inventario inicial' }); } catch (e) {}
@@ -3635,25 +3759,57 @@
     }
 
     // ── LOTE: cambiar categoría / eliminar ──
+    // Ids de los productos seleccionados (todo se edita por id, nunca por nombre)
+    function idsSeleccionados() {
+      return [...seleccionados].map(f => todosLosProductos.find(p => p.fila === f)?.id).filter(id => id != null);
+    }
+
+    // Mensaje claro si todavía no se corre el SQL de archivar
+    function errorArchivar(error) {
+      return /archivado/i.test(error?.message || '')
+        ? 'Falta correr sql/productos_archivar.sql en Supabase'
+        : 'Error: ' + (error?.message || 'desconocido');
+    }
+
+    // Archiva (true) o restaura (false) una lista de ids
+    async function setArchivado(ids, archivar) {
+      return sb.from('productos')
+        .update({ archivado: archivar, archivado_en: archivar ? new Date().toISOString() : null })
+        .in('id', ids);
+    }
+
     async function accionLoteCategoria(categoria) {
       if (!categoria || !seleccionados.size) return;
-      const nombres = [...seleccionados].map(f => todosLosProductos.find(p => p.fila === f)?.nombre).filter(Boolean);
-      const { error } = await sb.from('productos').update({ categoria }).in('nombre', nombres);
+      const ids = idsSeleccionados();
+      const { error } = await sb.from('productos').update({ categoria }).in('id', ids);
       if (!error) {
         todosLosProductos.filter(p => seleccionados.has(p.fila)).forEach(p => p.categoria = categoria);
-        toast(`✅ ${nombres.length} movidos a "${categoria}"`, 'success');
+        toast(`✅ ${ids.length} movidos a "${categoria}"`, 'success');
       } else toast('Error al actualizar', 'error');
       seleccionados.clear(); toggleModoLote(); aplicarFiltrosGestion(); cargarStats();
     }
 
-    async function accionLoteEliminar() {
+    // En "Archivados" el mismo botón restaura
+    async function accionLoteArchivar() {
       if (!seleccionados.size) return;
-      const nombres = [...seleccionados].map(f => todosLosProductos.find(p => p.fila === f)?.nombre).filter(Boolean);
-      if (!confirm(`¿Eliminar ${nombres.length} producto(s)? Esta acción no se puede deshacer en lote.`)) return;
-      const { error } = await sb.from('productos').delete().in('nombre', nombres);
-      if (!error) { toast(`🗑️ ${nombres.length} eliminados`, 'success'); }
-      else toast('Error al eliminar', 'error');
-      seleccionados.clear(); toggleModoLote(); cargarProductos(); cargarStats();
+      const ids = idsSeleccionados();
+      const archivar = filtroEstado !== 'archivados';
+      if (archivar && !confirm(`¿Archivar ${ids.length} producto(s)?\n\nSe ocultan del catálogo, pero sus ventas y movimientos se conservan y los puedes restaurar.`)) return;
+      const { error } = await setArchivado(ids, archivar);
+      if (!error) {
+        todosLosProductos.filter(p => seleccionados.has(p.fila)).forEach(p => p.archivado = archivar);
+        if (archivar) toastUndo(`🗄 ${ids.length} archivado${ids.length !== 1 ? 's' : ''}`, () => restaurarIds(ids));
+        else toast(`↩️ ${ids.length} restaurado${ids.length !== 1 ? 's' : ''}`, 'success');
+      } else toast(errorArchivar(error), 'error');
+      seleccionados.clear(); toggleModoLote(); aplicarFiltrosGestion(); cargarStats();
+    }
+
+    async function restaurarIds(ids) {
+      const { error } = await setArchivado(ids, false);
+      if (error) { toast(errorArchivar(error), 'error'); return; }
+      todosLosProductos.filter(p => ids.includes(p.id)).forEach(p => p.archivado = false);
+      toast('↩️ Restaurado', 'success');
+      aplicarFiltrosGestion(); cargarStats();
     }
 
     // ── Exportar catálogo a CSV ──
@@ -3817,6 +3973,8 @@
         if (error) throw error;
         todosLosProductos = data.map((r, i) => ({
           fila:      i,
+          id:        r.id,
+          archivado: !!r.archivado,
           nombre:    r.nombre,
           producto:  r.nombre,
           precio:    r.precio,
@@ -3827,9 +3985,10 @@
           fecha:     r.fecha || '',
           fuente:    r.fuente || 'manual',
         }));
-        const total = todosLosProductos.length;
+        const total = todosLosProductos.filter(p => !p.archivado).length;
+        const arch = todosLosProductos.length - total;
         document.getElementById('gest-subtitulo').textContent =
-          `${total} producto${total !== 1 ? 's' : ''} en el catálogo`;
+          `${total} producto${total !== 1 ? 's' : ''} en el catálogo` + (arch ? ` · ${arch} archivado${arch !== 1 ? 's' : ''}` : '');
         aplicarFiltrosGestion();
       } catch (err) {
         lista.innerHTML = `<div class="sin-productos"><div class="sin-productos-emoji">⚠️</div>Error: ${err.message}</div>`;
@@ -3861,7 +4020,9 @@
         const matchBusq = !busq ||
           norm(p.producto).includes(busq) ||
           norm(p.categoria).includes(busq);
-        const matchEstado = filtroEstado === 'todos' || p.estado === filtroEstado;
+        const enArchivados = filtroEstado === 'archivados';
+        const matchEstado = enArchivados ? p.archivado
+          : !p.archivado && (filtroEstado === 'todos' || p.estado === filtroEstado);
         return matchBusq && matchEstado;
       });
 
@@ -3877,8 +4038,11 @@
       if (cmp) productosFiltradosG.sort(cmp);
 
       _gestLimite = LOTE_GEST;
+      const base = todosLosProductos.filter(p => filtroEstado === 'archivados' ? p.archivado : !p.archivado).length;
       document.getElementById('gest-contador').textContent =
-        `${productosFiltradosG.length} de ${todosLosProductos.length} productos`;
+        `${productosFiltradosG.length} de ${base} ${filtroEstado === 'archivados' ? 'archivados' : 'productos'}`;
+      const bArch = document.getElementById('lote-archivar');
+      if (bArch) bArch.textContent = filtroEstado === 'archivados' ? '↩️ Restaurar' : '🗄 Archivar';
 
       renderLista();
     }
@@ -3932,15 +4096,18 @@
               ${origen}
             </div>
           </div>
-          ${!modoLote ? `
+          ${!modoLote ? (p.archivado ? `
+          <div class="prod-acciones">
+            <button class="btn-lote" onclick="restaurarIds([${p.id}])" title="Volver a mostrarlo">↩️ Restaurar</button>
+          </div>` : `
           <div class="prod-acciones">
             <label class="estado-switch" title="${estaAgotado ? 'Marcar disponible' : 'Marcar agotado'}">
               <input type="checkbox" ${!estaAgotado ? 'checked' : ''}
                      onchange="cambiarEstadoRapido(${p.fila}, this.checked ? 'Disponible' : 'Agotado')">
               <span class="estado-slider"></span>
             </label>
-            <button class="prod-btn danger" onclick="pedirEliminar(${p.fila}, this.closest('.prod-item').dataset.nombre)">🗑️</button>
-          </div>` : ''}
+            <button class="prod-btn danger" title="Archivar" onclick="pedirEliminar(${p.fila}, this.closest('.prod-item').dataset.nombre)">🗄</button>
+          </div>`) : ''}
         </div>`;
       }).join('');
 
@@ -3994,14 +4161,12 @@
     async function accionLote(nuevoEstado) {
       if (!seleccionados.size) return;
       const n = seleccionados.size;
-      const nombres = [...seleccionados]
-        .map(fila => todosLosProductos.find(p => p.fila === fila)?.nombre)
-        .filter(Boolean);
+      const ids = idsSeleccionados();
 
-      const { error } = await sb.from('productos').update({ estado: nuevoEstado }).in('nombre', nombres);
+      const { error } = await sb.from('productos').update({ estado: nuevoEstado }).in('id', ids);
       if (!error) {
         todosLosProductos.filter(p => seleccionados.has(p.fila)).forEach(p => p.estado = nuevoEstado);
-        toast(`✅ ${nombres.length} de ${n} actualizados a "${nuevoEstado}"`, 'success');
+        toast(`✅ ${ids.length} de ${n} actualizados a "${nuevoEstado}"`, 'success');
       } else {
         toast('Error al actualizar', 'error');
       }
@@ -4015,7 +4180,7 @@
       try {
         const prod = todosLosProductos.find(p => p.fila === fila);
         if (!prod) return;
-        const { error } = await sb.from('productos').update({ estado: nuevoEstado }).eq('nombre', prod.nombre);
+        const { error } = await sb.from('productos').update({ estado: nuevoEstado }).eq('id', prod.id);
         if (!error) {
           prod.estado = nuevoEstado;
           aplicarFiltrosGestion();
@@ -4048,36 +4213,26 @@
       if (filaAEliminar === null) return;
       const prod = todosLosProductos.find(p => p.fila === filaAEliminar);
       if (!prod) return;
-      const snapshot = { ...prod };  // para poder deshacer
       const btn = document.getElementById('btn-confirmar-eliminar');
-      btn.disabled = true; btn.textContent = 'Eliminando...';
+      btn.disabled = true; btn.textContent = 'Archivando...';
 
       try {
-        const { error } = await sb.from('productos').delete().eq('nombre', prod.nombre);
+        // Ya no se borra: se archiva por id y conserva su historial
+        const { error } = await setArchivado([prod.id], true);
         if (!error) {
-          todosLosProductos = todosLosProductos.filter(p => p.fila !== filaAEliminar);
-          todosLosProductos.forEach((p, i) => { p.fila = i; });
+          prod.archivado = true;
           cerrarModalEliminar();
           aplicarFiltrosGestion();
           cargarStats();
-          toastUndo('🗑️ Producto eliminado', () => restaurarProducto(snapshot));
+          toastUndo('🗄 Producto archivado', () => restaurarIds([prod.id]));
         } else {
-          toast('Error: ' + error.message, 'error');
+          toast(errorArchivar(error), 'error');
         }
       } catch {
         toast('Error de conexión', 'error');
       } finally {
-        btn.disabled = false; btn.textContent = 'Sí, eliminar';
+        btn.disabled = false; btn.textContent = 'Sí, archivar';
       }
-    }
-
-    async function restaurarProducto(p) {
-      const { error } = await sb.from('productos').insert({
-        nombre: p.nombre, precio: p.precio, categoria: p.categoria, estado: p.estado,
-        url_imagen: p.urlImagen, url_github: p.urlGitHub, fecha: p.fecha, fuente: p.fuente,
-      });
-      if (!error) { toast('↩️ Producto restaurado', 'success'); cargarProductos(); cargarStats(); }
-      else toast('No se pudo restaurar: ' + error.message, 'error');
     }
 
     // ── MODAL EDITAR ───────────────────────────────
@@ -4206,7 +4361,6 @@
       try {
         const fila          = parseInt(document.getElementById('edit-fila').value);
         const prod          = todosLosProductos.find(p => p.fila === fila);
-        const nombreOriginal = prod?.nombre;
         const nuevoNombre   = document.getElementById('edit-titulo').value.trim();
         const categoria     = document.getElementById('edit-categoria').value;
         const estado        = document.getElementById('edit-estado').value;
@@ -4220,7 +4374,8 @@
           updates.url_github = urlImagen;
         }
 
-        const { error } = await sb.from('productos').update(updates).eq('nombre', nombreOriginal);
+        if (!prod?.id) throw new Error('No se encontró el producto');
+        const { error } = await sb.from('productos').update(updates).eq('id', prod.id);
 
         if (!error) {
           if (prod) {
@@ -4571,9 +4726,9 @@
       const lista = document.getElementById('inv-lista');
       lista.innerHTML = skeletonRows(6);
       const { data, error } = await sb.from('productos')
-        .select('id,nombre,precio,url_github,url_imagen,estado,stock,costo,stock_minimo').order('nombre');
+        .select('*').order('nombre');
       if (error) { lista.innerHTML = `<div class="sin-productos"><div class="sin-productos-emoji">⚠️</div>Error: ${error.message}</div>`; return; }
-      invData = data;
+      invData = (data || []).filter(p => !p.archivado);
       actualizarResumenInv();
       renderInvLista();
     }

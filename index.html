@@ -965,11 +965,11 @@
     async function cargarLanding() {
       try {
         const [prodRes, puntosRes, bannersRes] = await Promise.all([
-          sb.from('productos').select('nombre,precio,url_imagen,url_github,estado,categoria,fecha').order('fecha', { ascending: false }),
+          sb.from('productos').select('*').order('fecha', { ascending: false }),
           sb.from('puntos_entrega').select('nombre,hora,orden').eq('activo', true).order('orden'),
           sb.from('banners').select('*').order('orden'),
         ]);
-        const productos = prodRes.data || [];
+        const productos = (prodRes.data || []).filter(p => !p.archivado);
         if (productos.length) {
           liveStats.productos  = productos.length;
           liveStats.categorias = new Set(productos.map(p => (p.categoria || '').trim()).filter(Boolean)).size;
