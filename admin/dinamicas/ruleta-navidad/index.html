@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Ruleta · Rifa Navideña Alushe</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{
+    --noche:#0b1f17; --oro:#f3d27a; --oro2:#d4a63a; --crema:#fbf6df;
+    --rojo:#d8344f; --tinta:#1a1a18; --mono:'DM Mono',ui-monospace,monospace;
+    --rainbow:linear-gradient(90deg,#ff2e9a,#ff7a1a,#ffc21a,#3cc35a,#12bccb,#2e7dff,#7b3ff2,#ff2e9a);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:'DM Sans',sans-serif;background:var(--noche);color:var(--crema);overflow:hidden}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  @keyframes flow{to{background-position:200% center}}
+  .osito{display:inline-block;width:1em;height:1em;vertical-align:middle;background:var(--rainbow);background-size:200% auto;animation:flow 8s linear infinite;-webkit-mask:url(/assets/images/osito.png) center/contain no-repeat;mask:url(/assets/images/osito.png) center/contain no-repeat}
+
+  .stage{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) 360px}
+  @media(max-width:900px){.stage{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 230px}}
+  .main{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;
+    background:radial-gradient(ellipse at 50% 55%,#14402f 0%,var(--noche) 65%)}
+  .titulo{position:absolute;top:18px;left:0;right:0;text-align:center;pointer-events:none;z-index:3;transition:opacity .6s}
+  .titulo small{display:block;font-family:var(--mono);font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--oro);opacity:.85}
+  .titulo h1{font-family:'Playfair Display',serif;font-weight:900;font-size:clamp(26px,3.4vw,46px);letter-spacing:-1px;line-height:1.05}
+  .titulo h1 em{font-style:italic;color:var(--oro)}
+
+  .fase{position:absolute;bottom:92px;left:0;right:0;text-align:center;font-family:var(--mono);font-size:14px;letter-spacing:3px;text-transform:uppercase;color:var(--oro);min-height:20px;z-index:6;transition:opacity .3s}
+  .acciones{position:absolute;bottom:22px;left:0;right:0;display:flex;justify-content:center;gap:10px;z-index:6;transition:opacity .4s}
+  .btn-sortear{font-family:'Montserrat',sans-serif;font-weight:900;font-size:18px;letter-spacing:1px;padding:16px 40px;border-radius:999px;background:linear-gradient(180deg,#ffe39a,#d4a63a);color:#3b2a00;box-shadow:0 10px 30px rgba(212,166,58,.35),inset 0 -3px 0 rgba(0,0,0,.15);transition:transform .15s,opacity .2s}
+  .btn-sortear:hover:not(:disabled){transform:translateY(-2px)}
+  .btn-sortear:disabled{opacity:.4;cursor:default}
+  .btn-sec{font-family:'Montserrat',sans-serif;font-weight:700;font-size:13px;padding:14px 18px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15)}
+  .girando .acciones{opacity:0;pointer-events:none}
+
+  /* ── Ruleta ── */
+  .wheel-zone{position:relative;width:min(60vh,560px);aspect-ratio:1;margin-top:20px;z-index:4;
+    transition:transform 1.4s cubic-bezier(.3,.1,.2,1)}
+  @media(max-width:900px){.wheel-zone{width:min(calc((100vh - 230px) * .58),calc(100vw - 70px));margin-top:10px}}
+  .wheel-ring{position:absolute;inset:-16px;border-radius:50%;
+    background:conic-gradient(from 0deg,#f3d27a,#a87a1c,#f3d27a,#a87a1c,#f3d27a,#a87a1c,#f3d27a);
+    box-shadow:0 30px 90px rgba(0,0,0,.55),inset 0 0 0 3px rgba(0,0,0,.25)}
+  .foquitos{position:absolute;inset:-16px;border-radius:50%;pointer-events:none}
+  .foco{position:absolute;width:10px;height:10px;margin:-5px;border-radius:50%;background:#fff6d6;box-shadow:0 0 8px #ffe39a;opacity:.35;transition:opacity .15s}
+  .foco.on{opacity:1}
+  .wheel-rot{position:absolute;inset:0;border-radius:50%;overflow:hidden;will-change:transform;transform:translateZ(0)}
+  .wheel-rot canvas{width:100%;height:100%;display:block}
+  .wheel-swap{position:absolute;inset:0;transition:transform .55s cubic-bezier(.5,0,.2,1),opacity .4s}
+  .wheel-swap.fuera{transform:scale(.6) rotate(-90deg);opacity:0}
+  .wheel-hub{position:absolute;inset:39%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6d6,#d4a63a 70%,#a87a1c);box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 -4px 8px rgba(0,0,0,.2);display:grid;place-items:center;z-index:3}
+  .wheel-hub .osito{font-size:clamp(36px,5vh,52px)}
+  .wheel-hub.late{animation:late .55s ease-in-out infinite}
+  @keyframes late{50%{transform:scale(1.08)}}
+  .ptr{position:absolute;top:-34px;left:50%;width:44px;height:62px;margin-left:-22px;z-index:5;transform-origin:50% 14px}
+  .ptr svg{width:100%;height:100%;filter:drop-shadow(0 4px 5px rgba(0,0,0,.5))}
+
+  /* ── Slow-mo ── */
+  .vineta{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:0;transition:opacity 1.2s;
+    background:radial-gradient(circle at 50% 30%,transparent 18%,rgba(0,0,0,.85) 65%)}
+  .slowmo .vineta{opacity:1}
+  .slowmo .titulo{opacity:.12}
+  .slowmo .wheel-zone{transform:scale(1.3) translateY(18%)}
+  .slowmo .fase{animation:respira 1.1s ease-in-out infinite;font-size:26px}
+  @keyframes respira{50%{opacity:.3}}
+  .latido{position:absolute;inset:-16px;border-radius:50%;pointer-events:none;opacity:0}
+  .slowmo .latido{opacity:1;animation:latido 1.1s ease-out infinite}
+  @keyframes latido{0%{box-shadow:0 0 0 0 rgba(243,210,122,.5)}100%{box-shadow:0 0 0 46px rgba(243,210,122,0)}}
+  .flash{position:absolute;inset:0;background:#fff8dc;opacity:0;pointer-events:none;z-index:15}
+
+  /* ── Tablero ── */
+  .board{background:rgba(0,0,0,.25);border-left:1px solid rgba(243,210,122,.18);display:flex;flex-direction:column;min-height:0;position:relative;z-index:5}
+  .board-h{padding:20px 18px 10px;display:flex;align-items:baseline;justify-content:space-between}
+  .board-h h2{font-family:'Playfair Display',serif;font-size:24px}
+  .board-h span{font-family:var(--mono);font-size:12px;color:var(--oro)}
+  .board-l{flex:1;overflow:auto;padding:0 14px 14px;display:flex;flex-direction:column;gap:8px}
+  .win{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;padding:10px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(243,210,122,.22);animation:entra .7s cubic-bezier(.2,1.4,.4,1)}
+  .win:first-child{border-color:var(--oro);background:rgba(243,210,122,.1)}
+  @keyframes entra{from{transform:translateX(50px) scale(.9);opacity:0}to{transform:none;opacity:1}}
+  .win .img{width:56px;height:56px;border-radius:10px;background:var(--crema);overflow:hidden;display:grid;place-items:center;font-size:22px}
+  .win .img img{width:100%;height:100%;object-fit:cover}
+  .win b{display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .win .f{font-family:var(--mono);font-size:11px;color:var(--oro)}
+  .win .p{font-size:12.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .board-vacio{font-family:var(--mono);font-size:12px;opacity:.55;text-align:center;padding:30px 10px;line-height:1.6}
+  .board-pend{padding:12px 14px 18px;border-top:1px solid rgba(255,255,255,.08)}
+  .board-pend small{font-family:var(--mono);font-size:10.5px;letter-spacing:1px;text-transform:uppercase;opacity:.6}
+  .chips-p{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .chips-p .pend{width:58px;height:58px;border-radius:12px;overflow:hidden;background:#f6f5ca;border:2px solid var(--oro2);display:grid;place-items:center;font-size:24px}
+  .chips-p .pend img{width:100%;height:100%;object-fit:cover;display:block}
+  .chips-p span{font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(243,210,122,.12);color:var(--oro)}
+
+  /* ── Revelación ── */
+  .reveal{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(circle at center,rgba(11,31,23,.8),rgba(0,0,0,.92));text-align:center;padding:20px}
+  .reveal.show{display:flex;animation:fade .35s}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .reveal .k{font-family:var(--mono);letter-spacing:5px;text-transform:uppercase;color:var(--oro);font-size:14px;animation:pop .5s both}
+  .reveal .n{font-family:'Playfair Display',serif;font-weight:900;font-size:clamp(44px,6.5vw,92px);line-height:1;margin:12px 0 6px;animation:pop .7s .1s both cubic-bezier(.2,1.6,.4,1)}
+  .reveal .fo{font-family:var(--mono);font-size:20px;color:var(--oro);animation:pop .5s .2s both}
+  .reveal .pr{display:flex;align-items:center;gap:18px;margin-top:26px;padding:14px 26px 14px 14px;border-radius:20px;background:var(--crema);color:var(--tinta);animation:pop .7s .35s both cubic-bezier(.2,1.6,.4,1);max-width:min(620px,92%)}
+  .reveal .pr .img{width:96px;height:96px;border-radius:14px;overflow:hidden;background:#eee;display:grid;place-items:center;font-size:34px;flex-shrink:0}
+  .reveal .pr .img img{width:100%;height:100%;object-fit:cover}
+  .reveal .pr b{font-family:'Playfair Display',serif;font-size:clamp(20px,2.2vw,28px);display:block;text-align:left;line-height:1.15}
+  .reveal .pr small{font-family:var(--mono);font-size:12px;opacity:.65;display:block;text-align:left;margin-bottom:4px}
+  .reveal .cont{margin-top:30px;animation:pop .5s .6s both}
+  @keyframes pop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+
+  /* ── Inicio: ensayo o en vivo ── */
+  .inicio{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,16,12,.86)}
+  .inicio.show{display:flex}
+  .ini-card{width:min(560px,100%);max-height:100%;overflow:auto;background:var(--noche);border:1px solid rgba(243,210,122,.35);border-radius:24px;padding:28px;text-align:center}
+  .ini-card h2{font-family:'Playfair Display',serif;font-size:32px;margin:8px 0 4px}
+  .ini-info{font-family:var(--mono);font-size:12.5px;color:var(--oro);line-height:1.6;margin-bottom:18px}
+  .ini-op{display:block;width:100%;text-align:left;padding:16px 18px;border-radius:16px;margin-top:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18)}
+  .ini-op b{display:block;font-family:'Montserrat',sans-serif;font-weight:800;font-size:17px;margin-bottom:3px}
+  .ini-op span{font-size:13.5px;opacity:.85;line-height:1.45}
+  .ini-op.vivo{background:linear-gradient(180deg,#ffe39a,#d4a63a);color:#3b2a00;border:none}
+  .ini-op:disabled{opacity:.4;cursor:default}
+  .ini-pie{display:flex;justify-content:space-between;gap:12px;margin-top:18px;font-size:13px}
+  .ini-pie a,.ini-pie button{color:var(--crema);opacity:.75;text-decoration:underline}
+  .ensayo-tag{display:none;position:absolute;top:16px;left:16px;z-index:12;font-family:var(--mono);font-size:12px;letter-spacing:2px;padding:7px 13px;border-radius:999px;background:var(--rojo);color:#fff}
+  .ensayo .ensayo-tag{display:block}
+  @media(max-width:1100px){.ensayo-tag{top:auto;bottom:96px;left:12px;font-size:10px;letter-spacing:1px;padding:5px 10px}}
+  .rv-err{display:none;margin-top:14px;font-size:14px;color:#ffb3bf}
+
+  /* ── Ambiente ── */
+  .nieve{position:absolute;inset:0;pointer-events:none;z-index:1}
+  .copo{position:absolute;top:-12px;color:#fff;opacity:.5;animation:caer linear infinite;will-change:transform}
+  @keyframes caer{to{transform:translate3d(30px,110vh,0)}}
+  .confeti{position:fixed;width:10px;height:14px;top:-20px;z-index:60;pointer-events:none;will-change:transform}
+
+  @media(prefers-reduced-motion:reduce){.copo,.latido,.osito{animation:none!important}}
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="main" id="main">
+      <div class="nieve" id="nieve"></div>
+      <div class="vineta"></div>
+      <div class="ensayo-tag">ENSAYO · NO SE GUARDA</div>
+      <div class="titulo"><small><span class="osito"></span> Alushe Store · en vivo</small><h1>Rifa <em>Navideña</em></h1></div>
+
+      <div class="wheel-zone" id="zone">
+        <div class="latido"></div>
+        <div class="wheel-ring"></div>
+        <div class="foquitos" id="focos"></div>
+        <div class="wheel-swap" id="swap">
+          <div class="wheel-rot" id="rot"><canvas id="cv" width="1100" height="1100"></canvas></div>
+        </div>
+        <div class="wheel-hub" id="hub"><span class="osito"></span></div>
+        <div class="ptr" id="ptr"><svg viewBox="0 0 44 62"><circle cx="22" cy="14" r="12" fill="#f3d27a" stroke="#7a5208" stroke-width="2"/><path d="M8 18 L22 60 L36 18 Z" fill="#d8344f" stroke="#7a1428" stroke-width="2" stroke-linejoin="round"/><circle cx="22" cy="14" r="5" fill="#fff6d6"/></svg></div>
+      </div>
+
+      <div class="fase" id="fase"></div>
+      <div class="acciones">
+        <button class="btn-sortear" id="btn-sortear">🎄 SORTEAR</button>
+        <button class="btn-sec" id="btn-son" title="Sonido">🔊</button>
+        <button class="btn-sec" id="btn-reset">Reiniciar</button>
+        <button class="btn-sec" id="btn-menu" title="Cambiar de modo o salir">☰</button>
+        <button class="btn-sec" id="btn-full" title="Pantalla completa">⛶</button>
+      </div>
+      <div class="flash" id="flash"></div>
+
+      <div class="reveal" id="reveal">
+        <div class="k">🎉 ¡Felicidades!</div>
+        <div class="n" id="rv-n">—</div>
+        <div class="fo" id="rv-f">—</div>
+        <div class="pr"><div class="img" id="rv-img">🎁</div><div><small>Se lleva</small><b id="rv-p">—</b></div></div>
+        <button class="btn-sortear cont" id="rv-ok">Continuar</button>
+        <div class="rv-err" id="rv-err" role="alert"></div>
+      </div>
+    </div>
+
+    <aside class="board">
+      <div class="board-h"><h2>Ganadores</h2><span id="board-c">0 / 0</span></div>
+      <div class="board-l" id="board-l"></div>
+      <div class="board-pend"><small>Premios por rifar</small><div class="chips-p" id="board-pend"></div></div>
+    </aside>
+  </div>
+
+  <div class="inicio show" id="inicio">
+    <div class="ini-card">
+      <span class="osito" style="font-size:52px"></span>
+      <h2>Rifa Navideña</h2>
+      <div class="ini-info" id="ini-info">Cargando participantes…</div>
+      <button class="ini-op" id="ini-ensayo" disabled><b>🎬 Ensayo</b><span>Con los participantes y premios reales, pero no guarda nada. Repítelo las veces que quieras.</span></button>
+      <button class="ini-op vivo" id="ini-vivo" disabled><b id="ini-vivo-t">🔴 En vivo</b><span id="ini-vivo-d">Cada ganador se guarda al salir. Úsalo solo en la rifa de verdad.</span></button>
+      <div class="ini-pie"><a href="/admin/dinamicas/">← Volver a Dinámicas</a><button id="ini-borrar" hidden>Borrar ganadores guardados</button></div>
+    </div>
+  </div>
+
+<script>
+/* ═══ Datos ═══ */
+const sb = supabase.createClient('https://wzixskdrpdqgtvucnsbf.supabase.co', 'sb_publishable_JtOAt4xSg7RxIhmxygFKAQ_0jNYENUE');
+const SLUG = 'rifanavidena';
+let PREMIOS_ALL = [], PART_ALL = [], DIN_ID = null, modo = null;   // modo: 'ensayo' | 'vivo'
+let premios = [], part = [], ganadores = [], ocupado = false;
+
+const $ = id => document.getElementById(id);
+const rnd = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
+const rndF = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; };
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const imgHtml = p => p.img ? `<img src="${esc(p.img)}" alt="" onerror="this.remove()">` : '🎁';
+const corto = t => { const w = String(t).split(/\s+/).filter(x => !/^(de|con|y|para|la|el|del)$/i.test(x)); let s = ''; for (const x of w) { if ((s + ' ' + x).trim().length > 15) break; s = (s + ' ' + x).trim(); } return s || String(t).slice(0, 15); };
+const IMG = {};
+function precargar(p) {
+  if (!p.img || IMG[p.img]) return;
+  const i = new Image(); i.onload = () => { if (W.tipo === 'r') dibujar(W.items, 'r'); }; i.src = p.img; IMG[p.img] = i;
+}
+
+const folioDe = n => '#NAV-' + String(n).padStart(3, '0');
+// En pantalla solo nombre e inicial (la rifa se transmite en vivo)
+function nombreCorto(c) { const w = String(c || 'Cliente').trim().split(/\s+/); return w.length > 1 ? w[0] + ' ' + w[1][0].toUpperCase() + '.' : w[0]; }
+
+/* Trae participantes, premios y los ganadores que ya estén guardados */
+async function leerDatos() {
+  const { data: cfg, error: e1 } = await sb.from('rifa_config').select('dinamica_id,premios').eq('slug', SLUG).maybeSingle();
+  if (e1) throw e1;
+  if (!cfg?.dinamica_id) throw new Error('La Rifa Navideña no tiene una dinámica ligada.');
+  const { data: bol, error: e2 } = await sb.from('boletos').select('id,numero,comprador').eq('dinamica_id', cfg.dinamica_id).order('numero');
+  if (e2) throw e2;
+  DIN_ID = cfg.dinamica_id;
+  PART_ALL = (bol || []).map(b => ({ id: b.id, numero: b.numero, nombre: nombreCorto(b.comprador), folio: folioDe(b.numero ?? b.id) }));
+  PREMIOS_ALL = (cfg.premios || []).map((p, i) => ({ ...p, _i: i }));
+  PREMIOS_ALL.forEach(precargar);
+}
+const premiosEntregados = () => PREMIOS_ALL.filter(p => p.ganador).length;
+
+async function abrirInicio() {
+  $('inicio').classList.add('show');
+  ['ini-ensayo', 'ini-vivo'].forEach(i => $(i).disabled = true); $('ini-borrar').hidden = true;
+  $('ini-info').textContent = 'Cargando participantes…';
+  try { await leerDatos(); } catch (e) { $('ini-info').textContent = '⚠️ No se pudo cargar: ' + (e.message || e) + ' Recarga la página.'; return; }
+  const g = premiosEntregados(), t = PREMIOS_ALL.length, listo = PART_ALL.length > 0 && t > 0;
+  $('ini-info').textContent = PART_ALL.length + ' participantes · ' + t + ' premios' + (g ? ' · ' + g + ' ya entregados' : '');
+  $('ini-ensayo').disabled = $('ini-vivo').disabled = !listo;
+  $('ini-vivo-t').textContent = !g ? '🔴 En vivo' : g < t ? '🔴 Continuar en vivo' : '🏆 Ver ganadores';
+  $('ini-vivo-d').textContent = !g ? 'Cada ganador se guarda al salir. Úsalo solo en la rifa de verdad.' : g < t ? 'Sigue donde se quedó: faltan ' + (t - g) + ' premios.' : 'La rifa ya terminó.';
+  $('ini-borrar').hidden = !g;
+}
+
+async function empezar(m) {
+  modo = m;
+  document.body.classList.toggle('ensayo', m === 'ensayo');
+  $('btn-reset').style.display = m === 'ensayo' ? '' : 'none';     // en vivo no se reinicia por accidente
+  $('inicio').classList.remove('show');
+  document.activeElement?.blur();
+  reiniciar();
+}
+
+/* Guarda en Supabase. Siempre relee antes de escribir para no pisar otros cambios. */
+async function escribirPremios(cambia) {
+  const { data: cfg, error } = await sb.from('rifa_config').select('premios').eq('slug', SLUG).single();
+  if (error) throw error;
+  const lista = cfg.premios || []; cambia(lista);
+  const { data, error: e2 } = await sb.from('rifa_config').update({ premios: lista }).eq('slug', SLUG).select('slug');
+  if (e2) throw e2;
+  if (!data?.length) throw new Error('la sesión no tiene permiso; vuelve a entrar al admin.');
+}
+async function guardarGanador(g) {
+  // rifa_config es pública: aquí va solo el boleto, sin nombre ni teléfono
+  const marca = { boleto_id: g.p.id, numero: g.p.numero, orden: ganadores.length };
+  await escribirPremios(lista => {
+    const p = lista[g.premio._i];
+    if (!p || p.titulo !== g.premio.titulo) throw new Error('la lista de premios cambió.');
+    if (p.ganador && p.ganador.boleto_id !== g.p.id) throw new Error('ese premio ya tenía ganador (¿hay otra pantalla abierta?).');
+    p.ganador = marca;
+  });
+  g.premio.ganador = marca;
+  const fila = { ganador: ganadores.map(x => x.p.nombre + ' (' + x.p.folio + '): ' + x.premio.titulo).join(' · ') };
+  if (!premios.length) fila.estado = 'finalizada';
+  const { data, error } = await sb.from('dinamicas').update(fila).eq('id', DIN_ID).select('id');
+  if (error) throw error;
+  if (!data?.length) throw new Error('la sesión no tiene permiso; vuelve a entrar al admin.');
+}
+
+/* ═══ Sonido (Web Audio, sin archivos) ═══ */
+let AC = null, sonido = true;
+function ac() { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); return AC; }
+function tick(lento) {
+  if (!sonido) return;
+  const c = ac(), o = c.createOscillator(), g = c.createGain(), t = c.currentTime;
+  o.type = 'square'; o.frequency.value = lento ? 520 : 900;
+  g.gain.setValueAtTime(lento ? .16 : .06, t); g.gain.exponentialRampToValueAtTime(.0001, t + (lento ? .09 : .04));
+  o.connect(g).connect(c.destination); o.start(t); o.stop(t + .1);
+}
+function latidoSon() {
+  if (!sonido) return;
+  const c = ac(), t = c.currentTime;
+  [0, .16].forEach((d, i) => {
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(i ? 52 : 62, t + d); o.frequency.exponentialRampToValueAtTime(34, t + d + .14);
+    g.gain.setValueAtTime(.55, t + d); g.gain.exponentialRampToValueAtTime(.001, t + d + .16);
+    o.connect(g).connect(c.destination); o.start(t + d); o.stop(t + d + .18);
+  });
+}
+function fanfarria() {
+  if (!sonido) return;
+  const c = ac(), t = c.currentTime;
+  [523, 659, 784, 1047].forEach((f, i) => {
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = 'triangle'; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t + i * .11); g.gain.linearRampToValueAtTime(.18, t + i * .11 + .02);
+    g.gain.exponentialRampToValueAtTime(.001, t + i * .11 + (i === 3 ? 1.1 : .35));
+    o.connect(g).connect(c.destination); o.start(t + i * .11); o.stop(t + i * .11 + 1.2);
+  });
+}
+
+/* ═══ Ruleta: se dibuja UNA vez y gira con transform (GPU) ═══ */
+const W = { items: [], tipo: 'p', ang: 0, n: 0 };
+const COLS = ['#1a6b4a', '#d8344f', '#f3d27a', '#0f4c35', '#b8283f', '#fbf6df'];
+const COLS_PREMIO = ['#f6f5ca', '#e8e7a8', '#efeeb9'];   // crema Alushe y sus tonos
+
+function dibujar(items, tipo, ganadorIdx = -1) {
+  const cv = $('cv'), ctx = cv.getContext('2d'), S = cv.width, R = S / 2, n = items.length;
+  const seg = 2 * Math.PI / n;
+  const paleta = tipo === 'r' ? COLS_PREMIO : COLS;
+  ctx.clearRect(0, 0, S, S);
+  items.forEach((it, i) => {
+    // el gajo i queda centrado en i*seg, medido desde arriba (donde está el puntero)
+    const a0 = i * seg - seg / 2 - Math.PI / 2, a1 = a0 + seg;
+    let ci = i % paleta.length;
+    if (i === n - 1 && n > 1 && ci === 0) ci = 1;        // que el último no repita color con el primero
+    const col = paleta[ci];
+    ctx.beginPath(); ctx.moveTo(R, R); ctx.arc(R, R, R, a0, a1); ctx.closePath();
+    ctx.fillStyle = col; ctx.fill();
+    ctx.strokeStyle = tipo === 'r' ? '#d4a63a' : 'rgba(243,210,122,.55)'; ctx.lineWidth = tipo === 'r' ? 5 : 3; ctx.stroke();
+
+    ctx.save(); ctx.translate(R, R); ctx.rotate(a0 + seg / 2);
+    const claro = tipo === 'r' || ['#f3d27a', '#fbf6df'].includes(col);
+    ctx.fillStyle = claro ? '#1a1a18' : '#fff';
+    ctx.textBaseline = 'middle'; ctx.textAlign = 'right';
+    if (tipo === 'r') {
+      const im = IMG[it.img];
+      // el círculo más grande que cabe en el gajo, entre el centro y la orilla
+      const sen = n > 2 ? Math.sin(seg / 2) : 1;
+      const rMax = Math.min(R * .35, R * .96 * sen / (1 + sen));
+      const cx = R * .96 - rMax, rImg = rMax * .92;
+      if (im && im.complete && im.naturalWidth) {
+        ctx.save(); ctx.translate(cx, 0); ctx.rotate(Math.PI / 2);
+        ctx.beginPath(); ctx.arc(0, 0, rImg, 0, 2 * Math.PI); ctx.closePath();
+        ctx.fillStyle = '#fff'; ctx.fill(); ctx.clip();
+        const s = Math.max(rImg * 2 / im.naturalWidth, rImg * 2 / im.naturalHeight);
+        ctx.drawImage(im, -im.naturalWidth * s / 2, -im.naturalHeight * s / 2, im.naturalWidth * s, im.naturalHeight * s);
+        ctx.restore();
+        ctx.beginPath(); ctx.arc(cx, 0, rImg, 0, 2 * Math.PI); ctx.strokeStyle = '#d4a63a'; ctx.lineWidth = 6; ctx.stroke();
+      } else textoQueQuepa(ctx, corto(it.titulo), R - 40, R * .27, 800, 36);   // solo si el premio no tiene foto
+    } else {
+      const fs = n > 40 ? 22 : n > 28 ? 26 : n > 16 ? 32 : 40;
+      textoQueQuepa(ctx, it.nombre, R - 34, R * .27, 700, fs);
+    }
+    ctx.restore();
+
+    if (ganadorIdx >= 0 && i !== ganadorIdx) {               // apaga los demás gajos
+      ctx.beginPath(); ctx.moveTo(R, R); ctx.arc(R, R, R, a0, a1); ctx.closePath();
+      ctx.fillStyle = 'rgba(0,0,0,.58)'; ctx.fill();
+    }
+  });
+  if (ganadorIdx >= 0) {                                      // contorno al gajo ganador
+    const a0 = ganadorIdx * seg - seg / 2 - Math.PI / 2;
+    ctx.beginPath(); ctx.moveTo(R, R); ctx.arc(R, R, R - 5, a0, a0 + seg); ctx.closePath();
+    ctx.strokeStyle = tipo === 'r' ? '#d8344f' : '#fff6d6'; ctx.lineWidth = tipo === 'r' ? 14 : 10; ctx.stroke();
+  }
+  W.items = items; W.tipo = tipo; W.n = n;
+}
+
+/* Escribe el texto terminando en xFin sin pasar de xIni: achica la letra y, si no basta, recorta */
+function textoQueQuepa(ctx, txt, xFin, xIni, peso, tam) {
+  const max = xFin - xIni;
+  let f = tam;
+  ctx.font = `${peso} ${f}px Montserrat`;
+  const palabras = txt.split(' ');
+  if (ctx.measureText(txt).width > max && palabras.length > 1) {        // en dos renglones
+    const corte = Math.ceil(palabras.length / 2);
+    const l1 = palabras.slice(0, corte).join(' '), l2 = palabras.slice(corte).join(' ');
+    let g = tam;
+    const ancho = () => Math.max(ctx.measureText(l1).width, ctx.measureText(l2).width);
+    while (ancho() > max && g > 20) { g -= 2; ctx.font = `${peso} ${g}px Montserrat`; }
+    if (ancho() <= max) { ctx.fillText(l1, xFin, -g * .55); ctx.fillText(l2, xFin, g * .55); return; }
+    ctx.font = `${peso} ${f}px Montserrat`;
+  }
+  while (ctx.measureText(txt).width > max && f > 20) { f -= 2; ctx.font = `${peso} ${f}px Montserrat`; }
+  while (ctx.measureText(txt).width > max && txt.length > 3) txt = txt.slice(0, -2).trimEnd() + '…';
+  ctx.fillText(txt, xFin, 0);
+}
+
+function setAng(a) { W.ang = a; $('rot').style.transform = `translateZ(0) rotate(${a}rad)`; }
+
+/* Foquitos alrededor */
+(function focos() {
+  const f = $('focos'), N = 28;
+  for (let i = 0; i < N; i++) {
+    const a = i / N * 2 * Math.PI, d = document.createElement('span'); d.className = 'foco';
+    d.style.left = (50 + 49.2 * Math.cos(a)) + '%'; d.style.top = (50 + 49.2 * Math.sin(a)) + '%';
+    f.appendChild(d);
+  }
+})();
+let focoT = null;
+function focosModo(m) {
+  clearInterval(focoT);
+  const fs = [...document.querySelectorAll('.foco')];
+  fs.forEach(x => x.classList.remove('on'));
+  let k = 0;
+  if (m === 'idle') focoT = setInterval(() => { fs.forEach((x, i) => x.classList.toggle('on', (i + k) % 4 === 0)); k++; }, 380);
+  if (m === 'gira') focoT = setInterval(() => { fs.forEach((x, i) => x.classList.toggle('on', (i + k) % 7 < 2)); k++; }, 60);
+  if (m === 'gana') focoT = setInterval(() => { k++; fs.forEach(x => x.classList.toggle('on', k % 2 === 0)); }, 140);
+}
+
+/* Lengüeta del puntero: golpecito en cada gajo */
+function golpe(fuerza) {
+  $('ptr').animate([{ transform: 'rotate(0)' }, { transform: `rotate(${-10 - fuerza * 14}deg)` }, { transform: 'rotate(0)' }],
+    { duration: 90 + (1 - fuerza) * 170, easing: 'ease-out' });
+}
+
+/*
+  Giro con slow-mo:
+  Fase 1 (rápida): frena de v0 a v1 con una curva suave.
+  Fase 2 (slow-mo): recorre los últimos ~1.6 gajos frenando parejo de v1 a 0.
+  La velocidad es continua entre las dos fases: no hay saltos ni tirones.
+*/
+function girar(destino) {
+  return new Promise(res => {
+    const n = W.n, seg = 2 * Math.PI / n, TAU = 2 * Math.PI;
+    const dentro = (.22 + rndF() * .56 - .5) * seg;              // punto al azar dentro del gajo, lejos de las orillas
+    const finalAng = -(destino * seg) - dentro;                    // ángulo en que ese gajo queda bajo el puntero
+    const inicio = W.ang;
+    let delta = ((finalAng - inicio) % TAU + TAU) % TAU;           // 0..2π hacia adelante
+    const dist = delta + (6 + rnd(3)) * TAU;                       // + vueltas completas
+    const S = Math.min(seg * 1.6, Math.PI * .55);                  // tramo final en slow-mo
+    const T1 = 4600, T2 = n > 10 ? 3400 : 3800;
+    const v1 = 2 * S / T2;
+    const D1 = dist - S;
+    const v0 = v1 + 4 * (D1 / T1 - v1);
+    const pos = t => {
+      if (t <= T1) { const u = t / T1; return T1 * (v1 * u + (v0 - v1) * (1 - Math.pow(1 - u, 4)) / 4); }
+      const k = Math.min(t - T1, T2); return D1 + v1 * k - (v1 / (2 * T2)) * k * k;
+    };
+    let ultGajo = null, ultTick = 0, slow = false, ultLatido = 0;
+    const t0 = performance.now();
+    $('main').classList.add('girando'); focosModo('gira');
+    function paso(now) {
+      const t = Math.min(now - t0, T1 + T2);
+      const a = inicio + pos(t);
+      setAng(a);
+      const rel = ((-a) % TAU + TAU) % TAU;                        // gajo bajo el puntero
+      const g = Math.floor((rel + seg / 2) / seg) % n;
+      if (g !== ultGajo) {
+        ultGajo = g;
+        if (now - ultTick > 38) { tick(t > T1); golpe(t <= T1 ? Math.min((1 - t / T1) * 1.4, 1) : 0); ultTick = now; }
+      }
+      if (!slow && t > T1 - 600) {
+        slow = true; $('main').classList.add('slowmo'); $('hub').classList.add('late');
+        fase('· · ·'); focosModo('none');
+      }
+      if (slow && now - ultLatido > 1100) { latidoSon(); ultLatido = now; }
+      if (t < T1 + T2) requestAnimationFrame(paso); else setTimeout(res, 60);
+    }
+    requestAnimationFrame(paso);
+  });
+}
+
+async function aterrizar(idx) {
+  $('hub').classList.remove('late');
+  $('ptr').animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-22deg)' }, { transform: 'rotate(6deg)' }, { transform: 'rotate(0)' }], { duration: 500, easing: 'ease-out' });
+  $('flash').animate([{ opacity: .5 }, { opacity: 0 }], { duration: 450, easing: 'ease-out' });
+  dibujar(W.items, W.tipo, idx);
+  focosModo('gana'); fanfarria();
+  await sleep(700);
+  $('main').classList.remove('slowmo');
+  await sleep(900);
+}
+
+async function cambiarRueda(items, tipo) {
+  $('swap').classList.add('fuera');
+  await sleep(450);
+  setAng(0); dibujar(items, tipo);
+  $('swap').classList.remove('fuera');
+  await sleep(600);
+}
+
+/* ═══ Flujo: ganador → premio → tablero ═══ */
+function fase(t) { $('fase').textContent = t; }
+
+function reiniciar() {
+  // en vivo retoma lo ya guardado; en ensayo siempre empieza limpio
+  const hechos = modo === 'vivo' ? PREMIOS_ALL.filter(p => p.ganador).sort((a, b) => a.ganador.orden - b.ganador.orden) : [];
+  ganadores = hechos.map(premio => ({ premio, p: PART_ALL.find(x => x.id === premio.ganador.boleto_id) || { id: premio.ganador.boleto_id, nombre: 'Participante', folio: folioDe(premio.ganador.numero) } }));
+  premios = PREMIOS_ALL.filter(p => !hechos.includes(p));
+  part = PART_ALL.filter(x => !ganadores.some(g => g.p.id === x.id)); ocupado = false;
+  $('reveal').classList.remove('show');
+  $('main').classList.remove('girando', 'slowmo');
+  setAng(0); dibujar(part, 'p'); focosModo('idle');
+  pintarBoard(); fase('');
+  botonSortear();
+}
+
+function botonSortear() {
+  const b = $('btn-sortear'), fin = !premios.length || !part.length;
+  b.disabled = fin;
+  b.textContent = fin ? '🎉 ¡RIFA TERMINADA!' : ganadores.length ? '🎄 SIGUIENTE PREMIO' : '🎄 SORTEAR';
+}
+
+function pintarBoard() {
+  $('board-c').textContent = ganadores.length + ' / ' + PREMIOS_ALL.length;
+  $('board-l').innerHTML = ganadores.length
+    ? ganadores.map(g => `<div class="win"><div class="img">${imgHtml(g.premio)}</div><div><span class="f">${esc(g.p.folio)}</span><b>${esc(g.p.nombre)}</b><div class="p">🎁 ${esc(g.premio.titulo)}</div></div></div>`).reverse().join('')
+    : '<div class="board-vacio">Aquí se van quedando<br>los ganadores con su premio.</div>';
+  $('board-pend').innerHTML = premios.map(p => `<div class="pend" title="${esc(p.titulo)}">${p.img ? `<img src="${esc(p.img)}" alt="${esc(p.titulo)}" onerror="this.replaceWith('🎁')">` : '🎁'}</div>`).join('') || '<span>¡Todos entregados! 🎉</span>';
+}
+
+async function sortear() {
+  if (ocupado || !modo || !premios.length || !part.length) return;
+  ocupado = true; try { ac().resume(); } catch {}
+  $('btn-sortear').disabled = true;
+  const iP = rnd(part.length), iR = rnd(premios.length);
+  const ganador = part[iP], premio = premios[iR];
+
+  if (W.tipo !== 'p') await cambiarRueda(part, 'p');
+  fase('Ronda 1 · ¿Quién gana?');
+  await sleep(300);
+  await girar(iP);
+  await aterrizar(iP);
+  fase('🎉 ' + ganador.nombre + ' · ' + ganador.folio);
+  await sleep(1300);
+
+  if (premios.length > 1) {
+    fase('Ronda 2 · ¿Qué se lleva ' + ganador.nombre.split(' ')[0] + '?');
+    await cambiarRueda(premios, 'r');
+    await sleep(600);
+    await girar(iR);
+    await aterrizar(iR);
+  }   // con un solo premio no hay nada que sortear: se entrega directo
+
+  part.splice(iP, 1); premios.splice(iR, 1);
+  ganadores.push({ p: ganador, premio });
+  $('main').classList.remove('girando');
+  revelar(ganador, premio);
+}
+
+function revelar(g, p) {
+  $('rv-n').textContent = g.nombre;
+  $('rv-f').textContent = g.folio;
+  $('rv-img').innerHTML = imgHtml(p);
+  $('rv-p').textContent = p.titulo;
+  $('reveal').classList.add('show');
+  confeti();
+  guardarActual();
+}
+let sinGuardar = false;
+async function guardarActual() {
+  const b = $('rv-ok'), err = $('rv-err');
+  err.style.display = 'none';
+  if (modo !== 'vivo') { b.disabled = false; b.textContent = 'Continuar'; return; }
+  sinGuardar = true; b.disabled = true; b.textContent = 'Guardando…';
+  try { await guardarGanador(ganadores[ganadores.length - 1]); sinGuardar = false; b.textContent = 'Continuar'; }
+  catch (e) {
+    err.textContent = '⚠️ No se guardó: ' + (e.message || e) + ' No cierres la página.';
+    err.style.display = 'block'; b.textContent = 'Reintentar';
+  }
+  b.disabled = false;
+}
+$('rv-ok').onclick = async () => {
+  if (sinGuardar) { guardarActual(); return; }
+  if (!$('reveal').classList.contains('show')) return;
+  $('reveal').classList.remove('show');
+  pintarBoard(); fase('');
+  if (premios.length && part.length) { await cambiarRueda(part, 'p'); focosModo('idle'); }
+  else { focosModo('gana'); confeti(240); }
+  botonSortear();
+  ocupado = false;
+};
+window.addEventListener('beforeunload', e => { if (modo === 'vivo' && (sinGuardar || $('main').classList.contains('girando'))) e.preventDefault(); });
+
+/* ═══ Ambiente ═══ */
+(function nieve() {
+  const n = $('nieve');
+  for (let i = 0; i < 28; i++) {
+    const c = document.createElement('span'); c.className = 'copo'; c.textContent = '❄';
+    c.style.left = Math.random() * 100 + '%'; c.style.fontSize = (8 + Math.random() * 12) + 'px';
+    c.style.animationDuration = (9 + Math.random() * 10) + 's'; c.style.animationDelay = (-Math.random() * 19) + 's';
+    n.appendChild(c);
+  }
+})();
+function confeti(n = 140) {
+  const cols = ['#f3d27a', '#d8344f', '#1a8a5a', '#fff', '#2e7dff'];
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement('div'); c.className = 'confeti';
+    c.style.left = Math.random() * 100 + 'vw'; c.style.background = cols[i % cols.length];
+    document.body.appendChild(c);
+    c.animate([{ transform: 'translate3d(0,0,0) rotate(0)' }, { transform: `translate3d(${(Math.random() - .5) * 220}px,${innerHeight + 40}px,0) rotate(${Math.random() * 720}deg)` }],
+      { duration: 2400 + Math.random() * 1800, easing: 'cubic-bezier(.2,.6,.4,1)' }).onfinish = () => c.remove();
+  }
+}
+
+/* ═══ Controles ═══ */
+$('btn-sortear').onclick = sortear;
+$('btn-reset').onclick = () => { if (!ocupado) reiniciar(); };
+$('btn-menu').onclick = () => { if (!ocupado) abrirInicio(); };
+$('ini-ensayo').onclick = () => empezar('ensayo');
+$('ini-vivo').onclick = () => {
+  if (!premiosEntregados() && !confirm('¿Empezar la rifa EN VIVO?\n\nCada ganador se va a guardar de verdad.')) return;
+  empezar('vivo');
+};
+$('ini-borrar').onclick = async () => {
+  if (!confirm('¿Borrar los ' + premiosEntregados() + ' ganadores guardados y dejar la rifa desde cero?\n\nNo se puede deshacer.')) return;
+  try {
+    await escribirPremios(l => l.forEach(p => delete p.ganador));
+    const { error } = await sb.from('dinamicas').update({ ganador: null, estado: 'activa' }).eq('id', DIN_ID);
+    if (error) throw error;
+  } catch (e) { alert('No se pudo borrar: ' + (e.message || e)); }
+  abrirInicio();
+};
+$('btn-son').onclick = () => { sonido = !sonido; $('btn-son').textContent = sonido ? '🔊' : '🔇'; };
+$('btn-full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+document.addEventListener('keydown', e => {
+  if (e.code !== 'Space' || $('inicio').classList.contains('show')) return;
+  e.preventDefault(); if (e.repeat) return;
+  $('reveal').classList.contains('show') ? $('rv-ok').click() : sortear();
+});
+document.fonts?.ready.then(() => { if (!ocupado) dibujar(W.items, W.tipo); });
+
+// Solo con sesión del admin
+sb.auth.getSession().then(({ data }) => {
+  if (!data.session) { location.href = '/admin'; return; }
+  abrirInicio();
+});
+</script>
+</body>
+</html>

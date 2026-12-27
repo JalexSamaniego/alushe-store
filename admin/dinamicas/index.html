@@ -1011,7 +1011,10 @@
     }
 
     // ════════ RULETA ════════
-    function abrirRuletaDinamica(){
+    async function abrirRuletaDinamica(){
+      // La Rifa Navideña tiene su propia ruleta (ganador + premio al azar)
+      await verificarBotonNavidadDetalle();
+      if (window._esRifaNav){ location.href = '/admin/dinamicas/ruleta-navidad/'; return; }
       modoLibre = false;
       if (!boletos.length){ toast('Vende boletos primero','error'); }
       entries = boletos.map(b => ({
@@ -1588,7 +1591,8 @@
           titulo: (p.titulo||'').trim(),
           descripcion: (p.descripcion||'').trim(),
           img: (p.img||'').trim(),
-          featured: idx === 0
+          featured: idx === 0,
+          ...(p.ganador ? { ganador: p.ganador } : {})   // no perder ganadores ya sorteados
         }));
 
       btn.disabled = true; btn.textContent = 'Guardando…';
