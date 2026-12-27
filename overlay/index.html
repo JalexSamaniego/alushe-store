@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Overlay · Rifa Navideña Alushe</title>
+<!--
+  Fuente de navegador para OBS.
+  ?formato=yt (1920x1080) | ig (1080x1920)
+  &escena=espera | vivo | fin
+  &prueba=1  simula ganadores y rellena el hueco de la ruleta
+-->
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Playfair+Display:ital,wght@0,700;0,900;1,900&family=DM+Sans:wght@500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--noche:#0b1f17;--oro:#f3d27a;--oro2:#d4a63a;--crema:#f6f5ca;--rojo:#d8344f;--mono:'DM Mono',monospace;
+    --rainbow:linear-gradient(90deg,#ff2e9a,#ff7a1a,#ffc21a,#3cc35a,#12bccb,#2e7dff,#7b3ff2,#ff2e9a)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:transparent;overflow:hidden}
+  body{font-family:'DM Sans',sans-serif;color:var(--crema)}
+  @keyframes flow{to{background-position:200% center}}
+  @keyframes caer{to{transform:translate3d(40px,2100px,0)}}
+  @keyframes corre{to{transform:translateX(-50%)}}
+  @keyframes gana{0%{transform:scale(.9)}35%{transform:scale(1.06);box-shadow:0 0 60px var(--oro)}100%{transform:none}}
+  #st{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden}
+  .yt #st{width:1920px;height:1080px}.ig #st{width:1080px;height:1920px}
+  .z{position:absolute}
+  .fondo{inset:0;background:radial-gradient(ellipse at 50% 0,#1c5a42,var(--noche) 70%)}
+  .copo{position:absolute;top:-34px;color:#fff;opacity:.4;animation:caer linear infinite}
+  .osito{display:inline-block;width:1em;height:1em;flex-shrink:0;background:var(--rainbow);background-size:200% auto;animation:flow 8s linear infinite;-webkit-mask:url(../assets/images/osito.png) center/contain no-repeat;mask:url(../assets/images/osito.png) center/contain no-repeat}
+
+  .marco{border:5px solid var(--oro2);border-radius:26px;box-shadow:0 0 0 8px rgba(243,210,122,.16)}
+  .yt .marco{left:40px;top:130px;width:1200px;height:830px}
+  .ig .marco{left:60px;top:325px;width:960px;height:920px}
+  .prueba .marco{background:radial-gradient(#14402f,var(--noche));display:grid;place-items:center;text-align:center;font:500 34px/1.5 var(--mono)}
+
+  .head{display:flex;align-items:center;gap:20px}
+  .yt .head{left:40px;top:0;width:1840px;height:124px}
+  .ig .head{left:60px;top:190px;width:960px;height:120px}
+  .head .osito{font-size:86px}
+  .head div{flex:1;min-width:0}
+  .head h1{font:900 48px/1 'Playfair Display',serif}.head h1 em{color:var(--oro)}
+  .head small{display:block;font:500 21px var(--mono);color:var(--oro);margin-top:8px;white-space:nowrap}
+  .vivo{display:inline-flex;align-items:center;gap:10px;background:var(--rojo);color:#fff;border-radius:99px;padding:10px 20px;font:800 22px 'Montserrat',sans-serif;white-space:nowrap}
+  .vivo::before{content:'';width:12px;height:12px;border-radius:50%;background:#fff}
+  .cd{font:800 36px 'Montserrat',sans-serif;font-variant-numeric:tabular-nums;color:var(--oro);white-space:nowrap}
+  .ig .head .cd{font-size:30px}.ig .head h1{font-size:44px}.ig .head small{font-size:19px}
+
+  .foot{background:rgba(0,0,0,.4);border-top:2px solid var(--oro2);display:flex;align-items:center;font:500 27px var(--mono);overflow:hidden;left:0;right:0}
+  .yt .foot{bottom:0;height:80px}.ig .foot{top:1632px;height:66px}
+  .cola{display:flex;white-space:nowrap;animation:corre 60s linear infinite}
+  .cola span{padding-right:56px}
+
+  /* Premios */
+  .pz{display:grid;background:rgba(255,255,255,.07);border:2px solid rgba(243,210,122,.3);border-radius:20px;min-height:0;min-width:0;align-items:center}
+  .pz img{object-fit:cover;background:var(--crema);border-radius:14px;display:block;min-height:0}
+  .pz b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.2}
+  .pz span{font:500 22px var(--mono);color:var(--oro);opacity:.75;white-space:nowrap}
+  .pz.g{background:linear-gradient(120deg,#ffe39a,#d4a63a);border-color:#ffe39a;color:#3b2a00}
+  .pz.g span{color:#3b2a00;opacity:1;font-size:30px}
+  .pz.nuevo{animation:gana 1.4s ease-out;position:relative;z-index:2}
+  .lista{display:flex;flex-direction:column;gap:14px}
+  .yt .pan{left:1280px;top:130px;width:600px;height:830px}
+  .lista .pz{flex:1;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:22px;padding:12px}
+  .lista .pz img{grid-row:1/5;height:100%;max-height:150px;aspect-ratio:1}
+  .lista .pz b{grid-row:2;font-size:27px}.lista .pz span{grid-row:3;margin-top:6px}
+  .fila{display:flex;gap:14px}
+  .ig .pan{left:60px;top:1272px;width:960px;height:336px}
+  .fila .pz{flex:1;grid-template-rows:minmax(0,1fr) auto auto;padding:9px;text-align:center;justify-items:center}
+  .fila .pz img{width:100%;height:100%}
+  .fila .pz b{font-size:19px;margin:9px 0 5px;height:46px}.fila .pz span{font-size:19px}.fila .pz.g span{font-size:23px;font-weight:500}
+
+  /* Espera y cierre */
+  .centro{inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 60px}
+  .yt .centro{bottom:80px}.ig .centro{top:180px;bottom:300px}
+  .centro .osito{font-size:170px}
+  .centro .sub{font:500 28px var(--mono);letter-spacing:3px;color:var(--oro);margin-top:14px}
+  .centro h2{font:900 100px/1.05 'Playfair Display',serif;margin:10px 0 6px}.centro h2 em{color:var(--oro)}
+  .centro .cd{font-size:130px;font-weight:900;line-height:1.15}
+  .centro .cd.txt{font-size:64px}
+  .centro .fila{margin-top:34px;width:1500px;height:330px}
+  .yt.e-fin .centro .fila{height:430px;width:1700px}
+  .ig .centro .fila{width:960px;height:560px;flex-wrap:wrap;justify-content:center}
+  .ig .centro .fila .pz{flex:0 0 310px;height:273px}
+  .yt .centro .fila .pz b{font-size:22px;height:54px}
+  .ig .centro .cd{font-size:120px}.ig .centro .cd.txt{font-size:60px}.ig .centro h2{font-size:92px}
+</style>
+</head>
+<body>
+<div id="st"></div>
+<script>
+const Q = new URLSearchParams(location.search);
+const FMT = Q.get('formato') === 'ig' ? 'ig' : 'yt';
+const ESC = ['espera', 'fin'].includes(Q.get('escena')) ? Q.get('escena') : 'vivo';
+const PRUEBA = Q.has('prueba');
+const [W, H] = FMT === 'ig' ? [1080, 1920] : [1920, 1080];
+const HUECO = FMT === 'ig' ? [60, 325, 960, 920] : [40, 130, 1200, 830];
+const st = document.getElementById('st'), $ = s => st.querySelector(s);
+document.body.className = FMT + ' e-' + ESC + (PRUEBA ? ' prueba' : '');
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const folio = n => '#NAV-' + String(n).padStart(3, '0');
+let premios = [], reg = 0, fecha = null, vistos = null, firma = '';
+
+/* Armazón fijo */
+const copos = Array.from({ length: 24 }, (_, i) => `<span class="copo" style="left:${(i * 37) % 100}%;font-size:${14 + i % 5 * 6}px;animation-duration:${14 + i % 7 * 3}s;animation-delay:-${i * 1.7}s">❄</span>`).join('');
+const fondo = `<div class="z fondo" id="fondo">${copos}</div>`, foot = '<div class="z foot"><div class="cola" id="cola"></div></div>';
+if (ESC === 'vivo') {
+  st.innerHTML = fondo + `<div class="z marco">${PRUEBA ? 'Aquí va la ruleta<br>(captura de ventana)' : ''}</div>
+    <div class="z head"><span class="osito"></span><div><h1>Alushe <em>Store</em></h1><small>Gran Rifa Navideña</small></div><span class="vivo">EN VIVO</span><span class="cd" id="cd"></span></div>
+    <div class="z pan ${FMT === 'ig' ? 'fila' : 'lista'}" id="premios"></div>` + foot;
+  // Recorta el hueco transparente (rectángulo redondeado) donde se ve la ruleta
+  const [x, y, w, h] = HUECO, r = 24;
+  $('#fondo').style.clipPath = `path(evenodd,"M0 0H${W}V${H}H0Z M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 -${r} ${r}h-${w - 2 * r}a${r} ${r} 0 0 1 -${r} -${r}v-${h - 2 * r}a${r} ${r} 0 0 1 ${r} -${r}Z")`;
+} else {
+  st.innerHTML = fondo + `<div class="z centro"><span class="osito"></span><div class="sub">ALUSHE STORE · GRAN RIFA NAVIDEÑA</div>` +
+    (ESC === 'espera' ? '<h2>Ya casi <em>empezamos</em></h2><div class="cd" id="cd"></div>' : '<h2>¡Gracias por <em>participar!</em></h2>') +
+    '<div class="fila" id="premios"></div></div>' + foot;
+}
+
+function pintar() {
+  const f = JSON.stringify([premios.map(p => [p.titulo, p.img, p.ganador?.numero]), reg]);
+  if (f === firma) return;                                         // solo redibuja si algo cambió
+  firma = f;
+  const ya = new Set(premios.map((p, i) => p.ganador ? i : -1).filter(i => i >= 0));
+  $('#premios').innerHTML = premios.map((p, i) => {
+    const nuevo = vistos && ya.has(i) && !vistos.has(i);
+    const pie = p.ganador ? folio(p.ganador.numero) : ESC === 'vivo' ? 'Por rifar' : '';
+    return `<div class="pz${p.ganador ? ' g' : ''}${nuevo ? ' nuevo' : ''}"><img src="${esc(p.img)}" alt=""><b>${esc(p.titulo)}</b><span>${pie}</span></div>`;
+  }).join('');
+  vistos = ya;
+  const t = ['🎄 Gran Rifa Navideña Alushe', `🎟️ ${reg} participantes`, `🎁 ${premios.length} premios`, '🛍️ alushe.store', '📸 @alushe.store', '🍀 ¡Mucha suerte a todos!'].map(x => `<span>${x}</span>`).join('');
+  $('#cola').innerHTML = t.repeat(4);
+  reloj();
+}
+
+function reloj() {
+  const el = $('#cd'); if (!el || !fecha) return;
+  const d = Math.max(0, fecha - Date.now()), p = n => String(Math.floor(n)).padStart(2, '0');
+  const n = premios.filter(x => x.ganador).length;
+  const enRifa = ESC === 'vivo' && (d === 0 || n > 0);
+  el.textContent = enRifa ? (n < premios.length ? `Premio ${n + 1} de ${premios.length}` : '¡Rifa terminada!')
+    : d ? `${p(d / 36e5)}:${p(d % 36e5 / 6e4)}:${p(d % 6e4 / 1e3)}` : 'En un momento arrancamos';
+  el.classList.toggle('txt', !d);
+}
+
+async function leer() {
+  try {
+    const r = await fetch('https://wzixskdrpdqgtvucnsbf.supabase.co/rest/v1/rpc/obtener_estado_rifa', {
+      method: 'POST', signal: AbortSignal.timeout(8000), body: '{"p_slug":"rifanavidena"}',
+      headers: { apikey: 'sb_publishable_JtOAt4xSg7RxIhmxygFKAQ_0jNYENUE', 'Content-Type': 'application/json' } });
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || 'respuesta inválida');
+    reg = d.registrados; fecha = new Date(d.config.fecha_sorteo).getTime();
+    if (!PRUEBA || !premios.length) premios = d.config.premios || [];
+    pintar();
+  } catch (e) { console.warn('Sin conexión, se queda lo último:', e.message); }
+}
+(async function ciclo() { await leer(); setTimeout(ciclo, 4000); })();
+setInterval(reloj, 500);
+if (PRUEBA) setInterval(() => {
+  const libres = premios.filter(p => !p.ganador);
+  if (!libres.length) premios.forEach(p => delete p.ganador);
+  else libres[Math.floor(Math.random() * libres.length)].ganador = { numero: 1 + Math.floor(Math.random() * Math.max(reg, 1)) };
+  pintar();
+}, 4000);
+
+/* En OBS mide exacto; en un navegador normal se ajusta para verlo completo */
+function escalar() { const s = Math.min(innerWidth / W, innerHeight / H); st.style.transform = Math.abs(s - 1) < .002 ? '' : `scale(${s})`; }
+addEventListener('resize', escalar); escalar();
+</script>
+</body>
+</html>
