@@ -115,6 +115,7 @@ begin
   v_abierta := v_cfg.activa
                and v_cfg.dinamica_id is not null
                and coalesce(v_din_est, 'activa') = 'activa'
+               and now() < v_cfg.fecha_sorteo   -- cierra solo al terminar el contador
                and (v_cfg.cupo_max <= 0 or v_count < v_cfg.cupo_max);
 
   return jsonb_build_object(
@@ -204,7 +205,8 @@ begin
     );
   end if;
 
-  if not v_cfg.activa or coalesce(v_din.estado, 'activa') <> 'activa' then
+  if not v_cfg.activa or coalesce(v_din.estado, 'activa') <> 'activa'
+     or now() >= v_cfg.fecha_sorteo then   -- cierra solo al terminar el contador
     return jsonb_build_object('ok', false, 'cerrada', true, 'error', 'Los registros para esta rifa ya cerraron.');
   end if;
 

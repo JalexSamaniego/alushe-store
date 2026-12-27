@@ -196,7 +196,7 @@
 /* ═══ Datos ═══ */
 const sb = supabase.createClient('https://wzixskdrpdqgtvucnsbf.supabase.co', 'sb_publishable_JtOAt4xSg7RxIhmxygFKAQ_0jNYENUE');
 const SLUG = 'rifanavidena';
-let PREMIOS_ALL = [], PART_ALL = [], DIN_ID = null, modo = null;   // modo: 'ensayo' | 'vivo'
+let PREMIOS_ALL = [], PART_ALL = [], DIN_ID = null, REGISTRO_ABIERTO = false, modo = null;   // modo: 'ensayo' | 'vivo'
 let premios = [], part = [], ganadores = [], ocupado = false;
 
 const $ = id => document.getElementById(id);
@@ -218,12 +218,13 @@ function nombreCorto(c) { const w = String(c || 'Cliente').trim().split(/\s+/); 
 
 /* Trae participantes, premios y los ganadores que ya estén guardados */
 async function leerDatos() {
-  const { data: cfg, error: e1 } = await sb.from('rifa_config').select('dinamica_id,premios').eq('slug', SLUG).maybeSingle();
+  const { data: cfg, error: e1 } = await sb.from('rifa_config').select('dinamica_id,premios,activa,fecha_sorteo').eq('slug', SLUG).maybeSingle();
   if (e1) throw e1;
   if (!cfg?.dinamica_id) throw new Error('La Rifa Navideña no tiene una dinámica ligada.');
   const { data: bol, error: e2 } = await sb.from('boletos').select('id,numero,comprador').eq('dinamica_id', cfg.dinamica_id).order('numero');
   if (e2) throw e2;
   DIN_ID = cfg.dinamica_id;
+  REGISTRO_ABIERTO = cfg.activa && Date.now() < new Date(cfg.fecha_sorteo).getTime();
   PART_ALL = (bol || []).map(b => ({ id: b.id, numero: b.numero, nombre: nombreCorto(b.comprador), folio: folioDe(b.numero ?? b.id) }));
   PREMIOS_ALL = (cfg.premios || []).map((p, i) => ({ ...p, _i: i }));
   PREMIOS_ALL.forEach(precargar);
@@ -601,8 +602,12 @@ $('btn-sortear').onclick = sortear;
 $('btn-reset').onclick = () => { if (!ocupado) reiniciar(); };
 $('btn-menu').onclick = () => { if (!ocupado) abrirInicio(); };
 $('ini-ensayo').onclick = () => empezar('ensayo');
-$('ini-vivo').onclick = () => {
-  if (!premiosEntregados() && !confirm('¿Empezar la rifa EN VIVO?\n\nCada ganador se va a guardar de verdad.')) return;
+$('ini-vivo').onclick = async () => {
+  $('ini-vivo').disabled = true;
+  try { await leerDatos(); } catch (e) { alert('No se pudo cargar la lista: ' + (e.message || e)); $('ini-vivo').disabled = false; return; }
+  $('ini-vivo').disabled = false;                                   // lista recién leída: entran los registros de último minuto
+  const aviso = REGISTRO_ABIERTO ? '\n\n⚠️ El registro sigue abierto: quien se registre después de empezar no entra a la ruleta.' : '';
+  if (!premiosEntregados() && !confirm('¿Empezar la rifa EN VIVO con ' + PART_ALL.length + ' participantes?\n\nCada ganador se va a guardar de verdad.' + aviso)) return;
   empezar('vivo');
 };
 $('ini-borrar').onclick = async () => {

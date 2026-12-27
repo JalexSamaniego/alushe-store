@@ -936,7 +936,15 @@
     // ═══════════════════════════════════════════════════════════
     // CUENTA REGRESIVA
     // ═══════════════════════════════════════════════════════════
+    // Los registros cierran solos al llegar a cero (solo con la fecha real ya cargada, no con la de respaldo)
+    function sorteoLlego() { return !!rifaEstado.fechaReal && Date.now() >= rifaEstado.fechaSorteo.getTime(); }
+    let cierreAplicado = false;
     function tickCD() {
+      const llego = sorteoLlego();
+      if (llego !== cierreAplicado) {
+        cierreAplicado = llego;
+        actualizarBarraCupo(rifaEstado.registrados, rifaEstado.cupoMax, rifaEstado.abierta);
+      }
       const diff = Math.max(0, rifaEstado.fechaSorteo - Date.now());
       document.getElementById('cd-d').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
       document.getElementById('cd-h').textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
@@ -1051,6 +1059,7 @@
     });
 
     function actualizarBarraCupo(registrados, cupoMax, abierta) {
+      if (sorteoLlego()) abierta = false;
       const cntEl = document.getElementById('prog-cnt');
       const fillEl = document.getElementById('prog-fill');
       const footEl = document.getElementById('prog-foot');
@@ -1071,6 +1080,10 @@
         cntEl.textContent = `${registrados} registrados`;
         fillEl.style.width = '100%';
         footEl.textContent = '✨ ¡Registros abiertos! Participa gratis antes del sorteo.';
+      }
+
+      if (!abierta && !(cupoMax > 0 && registrados >= cupoMax)) {
+        footEl.textContent = '🎄 Registros cerrados. ¡Mucha suerte a todos!';
       }
 
       if (!abierta) {
@@ -1161,6 +1174,7 @@
         if (cfg.subtitulo) document.getElementById('hero-sub').textContent = cfg.subtitulo;
         if (cfg.fecha_sorteo) {
           rifaEstado.fechaSorteo = new Date(cfg.fecha_sorteo);
+          rifaEstado.fechaReal = true;
           document.getElementById('gt-fecha').textContent = fmtFechaCorta(rifaEstado.fechaSorteo);
           tickCD();
         }
