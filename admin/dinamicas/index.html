@@ -330,6 +330,19 @@
 
     .toast{font-family:'DM Sans',sans-serif;font-weight:600;}
     .vacio,.cargando{font-family:var(--mono);font-weight:400;font-size:12px;}
+
+    /* Avisar por WhatsApp */
+    .av-ayuda{font-family:var(--mono);font-size:10.5px;color:var(--ink-lt);margin-top:6px;line-height:1.5;}
+    .av-ayuda code{background:#f1f0e1;border-radius:4px;padding:0 4px;}
+    .av-resumen{font-family:var(--mono);font-size:11.5px;color:var(--ink-mid);margin:4px 0 10px;}
+    .av-row{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid #f1f0e1;}
+    .av-row .nm{flex:1;min-width:0;}
+    .av-row .nm b{display:block;font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .av-row .nm span{font-family:var(--mono);font-size:11px;color:var(--ink-lt);}
+    .av-row .btn{padding:8px 14px;font-size:12px;flex-shrink:0;}
+    .av-row.enviado{opacity:.55;}
+    .av-row.enviado .btn{background:#e6f5ec;color:var(--good);}
+    .av-row .sin{font-family:var(--mono);font-size:11px;color:var(--warn);}
     @media(prefers-reduced-motion:reduce){.osito{animation:none;}}
   </style>
 </head>
@@ -385,6 +398,7 @@
         <div class="det-acciones">
           <button class="btn btn-dark" onclick="abrirRuletaDinamica()">🎡 Hacer la ruleta</button>
           <button class="btn btn-pri" id="det-add-btn" onclick="accionAgregar()">＋ Agregar</button>
+          <button class="btn btn-ghost" onclick="abrirAvisos()">📲 Avisar por WhatsApp</button>
         </div>
 
         <div id="det-ganador-box"></div>
@@ -509,6 +523,27 @@
       <div class="modal-acc">
         <button class="btn btn-ghost" onclick="cerrarCrear()">Cancelar</button>
         <button class="btn btn-pri" id="btn-guardar-din" onclick="guardarDinamica()">Crear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal avisar por WhatsApp -->
+  <div class="overlay" id="modal-avisos" onclick="if(event.target===this)cerrarAvisos()">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-head"><h3>Avisar por WhatsApp</h3><button class="modal-x" onclick="cerrarAvisos()">✕</button></div>
+      <div class="grid2">
+        <div class="field"><label>Hora</label><input type="text" id="av-hora" value="8:00 pm" oninput="guardarAvisoCfg()"></div>
+        <div class="field"><label>Link del live (opcional)</label><input type="text" id="av-link" placeholder="Pégalo cuando lo tengas" oninput="guardarAvisoCfg()"></div>
+      </div>
+      <div class="field"><label>Mensaje</label>
+        <textarea id="av-plantilla" rows="6" oninput="guardarAvisoCfg()"></textarea>
+        <div class="av-ayuda">Se reemplazan solos: <code>{nombre}</code> <code>{folio}</code> <code>{hora}</code> <code>{link}</code>. Si no hay link, se usa la frase de respaldo.</div>
+      </div>
+      <div class="av-resumen" id="av-resumen"></div>
+      <div id="av-lista"></div>
+      <div class="modal-acc">
+        <button class="btn btn-ghost" onclick="reiniciarAvisos()">Reiniciar marcas</button>
+        <button class="btn btn-pri" onclick="cerrarAvisos()">Listo</button>
       </div>
     </div>
   </div>
@@ -1300,12 +1335,87 @@
       const btn = document.getElementById('det-btn-navidad');
       if (!btn || !dinActual) return;
       btn.style.display = 'none';
+      window._esRifaNav = false;
       try {
         const { data } = await sb.from('rifa_config').select('dinamica_id').eq('slug','rifanavidena').maybeSingle();
         if (data && Number(data.dinamica_id) === Number(dinActual.id)) {
           btn.style.display = 'inline-flex';
+          window._esRifaNav = true;
         }
       } catch(e){}
+    }
+
+    // ════════ AVISAR POR WHATSAPP ════════
+    // Abre WhatsApp con el mensaje ya escrito para cada participante; tú solo le das enviar.
+    const AV_PLANTILLA = '¡Hola {nombre}! 🎄 Hoy a las {hora} es la *Rifa Navideña de Alushe Store*.\n\nTu boleto es el *{folio}*, tenlo a la mano para reconocerlo en la ruleta.\n\n{link}\n\n¡Mucha suerte! 🍀';
+    const AV_SIN_LINK = 'Un poco antes de empezar te compartimos por aquí dónde verla en vivo.';
+    const avKey = () => 'alushe_avisos_' + (dinActual?.id || 0);
+
+    function folioDe(b){
+      if (b.numero == null) return 'registrado';
+      return window._esRifaNav ? '#NAV-' + String(b.numero).padStart(3,'0') : '#' + b.numero;
+    }
+    function tel10(t){ const d = String(t||'').replace(/\D/g,''); return d.length >= 10 ? d.slice(-10) : ''; }
+    function avEnviados(){ try { return new Set(JSON.parse(localStorage.getItem(avKey()+'_env')||'[]')); } catch { return new Set(); } }
+    function avGuardarEnviados(s){ localStorage.setItem(avKey()+'_env', JSON.stringify([...s])); }
+
+    function guardarAvisoCfg(){
+      localStorage.setItem(avKey()+'_cfg', JSON.stringify({
+        hora: document.getElementById('av-hora').value,
+        link: document.getElementById('av-link').value,
+        plantilla: document.getElementById('av-plantilla').value
+      }));
+    }
+
+    function mensajeAviso(b){
+      const link = document.getElementById('av-link').value.trim();
+      const nombre = String(b.comprador||'').trim().split(/\s+/)[0] || '';
+      return document.getElementById('av-plantilla').value
+        .replace(/\{nombre\}/g, nombre)
+        .replace(/\{folio\}/g, folioDe(b))
+        .replace(/\{hora\}/g, document.getElementById('av-hora').value.trim())
+        .replace(/\{link\}/g, link ? 'Síguela en vivo aquí: ' + link : AV_SIN_LINK)
+        .replace(/\n{3,}/g, '\n\n');
+    }
+
+    function abrirAvisos(){
+      let cfg = {};
+      try { cfg = JSON.parse(localStorage.getItem(avKey()+'_cfg')||'{}'); } catch {}
+      document.getElementById('av-hora').value = cfg.hora || '8:00 pm';
+      document.getElementById('av-link').value = cfg.link || '';
+      document.getElementById('av-plantilla').value = cfg.plantilla || AV_PLANTILLA;
+      renderAvisos();
+      document.getElementById('modal-avisos').classList.add('abierto');
+    }
+    function cerrarAvisos(){ document.getElementById('modal-avisos').classList.remove('abierto'); }
+
+    function renderAvisos(){
+      const env = avEnviados();
+      const lista = [...boletos].sort((a,b) => (a.numero??1e9) - (b.numero??1e9));
+      const conTel = lista.filter(b => tel10(b.contacto));
+      const hechos = conTel.filter(b => env.has(b.id)).length;
+      document.getElementById('av-resumen').textContent =
+        `${hechos} de ${conTel.length} avisados` + (lista.length > conTel.length ? ` · ${lista.length - conTel.length} sin WhatsApp` : '');
+      document.getElementById('av-lista').innerHTML = lista.map(b => {
+        const t = tel10(b.contacto), ok = env.has(b.id);
+        return `<div class="av-row${ok?' enviado':''}">
+          <div class="nm"><b>${esc(b.comprador||'Sin nombre')}</b><span>${esc(folioDe(b))}${t ? ' · ' + t.replace(/(\d{3})(\d{3})(\d{4})/,'$1 $2 $3') : ''}</span></div>
+          ${t ? `<button class="btn ${ok?'':'btn-pri'}" onclick="enviarAviso(${b.id})">${ok?'✓ Enviado':'Enviar'}</button>` : '<span class="sin">sin WhatsApp</span>'}
+        </div>`;
+      }).join('') || '<div class="vacio">No hay participantes registrados.</div>';
+    }
+
+    function enviarAviso(id){
+      const b = boletos.find(x => x.id === id); if (!b) return;
+      const t = tel10(b.contacto); if (!t) return;
+      window.open('https://wa.me/52' + t + '?text=' + encodeURIComponent(mensajeAviso(b)), '_blank');
+      const env = avEnviados(); env.add(id); avGuardarEnviados(env);
+      renderAvisos();
+    }
+
+    function reiniciarAvisos(){
+      if (!confirm('¿Quitar todas las marcas de "Enviado"?')) return;
+      avGuardarEnviados(new Set()); renderAvisos();
     }
 
     function renderPremiosNav(){
